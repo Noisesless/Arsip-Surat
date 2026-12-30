@@ -1,0 +1,49 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Import Data Warga (Excel)</h1>
+    <p class="page-sub">Unggah file <code>.xlsx</code> untuk menambah atau memperbarui database warga secara massal berdasarkan NIK.</p>
+  </div>
+  <div class="actions">
+    <a href="/warga/template-excel" class="btn"><i class="ph ph-download-simple"></i><span>Download Template Excel</span></a>
+    <a href="/warga" class="btn"><i class="ph ph-arrow-left"></i><span>Kembali</span></a>
+  </div>
+</div>
+
+<div class="split-grid">
+  <div class="panel">
+    <div class="panel-header"><h2>Unggah File Excel (.xlsx)</h2></div>
+    <form action="/warga/import" method="post" enctype="multipart/form-data" class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div class="field">
+        <label>Pilih File Excel (.xlsx)</label>
+        <input type="file" name="excel_file" class="input" accept=".xlsx" required>
+        <span class="hint">Baris pertama harus berupa nama kolom. Jika NIK sudah ada, data warga akan diperbarui otomatis.</span>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary"><i class="ph ph-upload-simple"></i><span>Mulai Import Data</span></button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>Kolom yang Dikenali Otomatis</h2></div>
+    <div class="panel-body">
+      <p class="muted small" style="margin-bottom:10px;">Kolom standar:</p>
+      <div class="tag-list" style="margin-bottom:16px;">
+        {{range .StandardFields}}
+          <span class="badge">{{.Label}}</span>
+        {{end}}
+      </div>
+      {{if .Fields}}
+      <p class="muted small" style="margin-bottom:10px;">Kolom kustom tambahan:</p>
+      <div class="tag-list">
+        {{range .Fields}}
+          <span class="badge badge-teal">{{.Label}}</span>
+        {{end}}
+      </div>
+      {{end}}
+    </div>
+  </div>
+</div>
+{{end}}

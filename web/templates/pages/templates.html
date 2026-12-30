@@ -1,0 +1,241 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Template Surat</h1>
+    <p class="page-sub">{{add .HTMLCount .DocxCount}} format surat tersedia. Tambah, ubah, aktifkan, atau hapus sesuai kebutuhan desa.</p>
+  </div>
+  {{if hasRole .User "admin" "operator"}}
+  <div class="actions">
+    <button type="button" class="btn" data-open-modal="modalTemplateCreateHTML">
+      <i class="ph ph-plus"></i><span>Buat Template</span>
+    </button>
+    <button type="button" class="btn btn-primary" data-open-modal="modalTemplateCreate">
+      <i class="ph ph-upload-simple"></i><span>Upload Word</span>
+    </button>
+  </div>
+  {{end}}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <form action="/templates" method="get" class="filter-bar">
+      <input name="q" class="input" placeholder="Cari nama atau kode surat..." value="{{.Query}}" style="min-width:240px;">
+      <select name="engine" class="select" onchange="this.form.submit()">
+        <option value="">Semua Format ({{add .HTMLCount .DocxCount}})</option>
+        <option value="html" {{if eq .EngineFilter "html"}}selected{{end}}>Siap Cetak ({{.HTMLCount}})</option>
+        <option value="docx" {{if eq .EngineFilter "docx"}}selected{{end}}>File Word ({{.DocxCount}})</option>
+      </select>
+      <button type="submit" class="btn btn-sm"><i class="ph ph-magnifying-glass"></i><span>Cari</span></button>
+      {{if or .Query .EngineFilter}}<a href="/templates" class="btn btn-sm">Reset</a>{{end}}
+    </form>
+  </div>
+  <div class="table-wrap">
+    {{if .Templates}}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Kode &amp; Nama Surat</th>
+          <th>Jenis</th>
+          <th>Klasifikasi &amp; Nomor</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Templates}}
+        <tr>
+          <td>
+            <strong>{{.Name}}</strong>
+            <div class="small muted"><code>{{.Code}}</code> • {{.Category}}</div>
+          </td>
+          <td>
+            {{if eq .Engine "html"}}
+              <span class="badge badge-teal">Siap Cetak</span>
+            {{else}}
+              <span class="badge">Word</span>
+            {{end}}
+          </td>
+          <td class="small">
+            <div>Kode: <code>{{.ClassificationCode}}</code></div>
+            <div class="muted"><code>{{.NumberFormat}}</code></div>
+          </td>
+          <td>
+            {{if .IsActive}}<span class="badge badge-success">Aktif</span>{{else}}<span class="badge">Nonaktif</span>{{end}}
+          </td>
+          <td>
+            <div class="actions">
+              <a href="/templates/generate?template_id={{.ID}}" class="btn btn-primary btn-sm"><i class="ph ph-printer"></i><span>Pakai</span></a>
+              {{if eq .Engine "html"}}
+                <a href="/templates/{{.ID}}/preview" target="_blank" class="btn btn-sm btn-icon" title="Lihat Template Utuh"><i class="ph ph-eye"></i></a>
+                {{if hasRole $.User "admin" "operator"}}
+                <a href="/templates/{{.ID}}/edit" class="btn btn-sm btn-icon" title="Edit Template"><i class="ph ph-pencil-simple"></i></a>
+                {{end}}
+              {{else}}
+                <a href="/templates/{{.ID}}/download" class="btn btn-sm btn-icon" title="Unduh Word"><i class="ph ph-download-simple"></i></a>
+                {{if hasRole $.User "admin" "operator"}}
+                <button type="button" class="btn btn-sm btn-icon" title="Ubah Template Word" data-edit-word="{{toJSON .}}">
+                  <i class="ph ph-pencil-simple"></i>
+                </button>
+                {{end}}
+              {{end}}
+              {{if hasRole $.User "admin" "operator"}}
+              <form action="/templates/{{.ID}}/toggle" method="post" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-sm">{{if .IsActive}}Nonaktifkan{{else}}Aktifkan{{end}}</button>
+              </form>
+              {{end}}
+              {{if hasRole $.User "admin"}}
+              <form action="/templates/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus template {{.Name}}?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty">
+      <i class="ph ph-file-doc"></i>
+      <p>Template tidak ditemukan.</p>
+    </div>
+    {{end}}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Variabel Siap Pakai (Mendukung <code>{{"{{nama}}"}}</code> &amp; <code>[nama]</code>)</h2></div>
+  <div class="panel-body">
+    <p class="muted small" style="margin-bottom:10px;">Klik variabel untuk menyalin ke clipboard:</p>
+    <div class="tag-list">
+      <button type="button" class="tag-btn" data-copy="{{`{{nomor_surat}}`}}">{{"{{nomor_surat}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{tanggal_surat}}`}}">{{"{{tanggal_surat}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{nama}}`}}">{{"{{nama}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{nik}}`}}">{{"{{nik}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{no_kk}}`}}">{{"{{no_kk}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{ttl}}`}}">{{"{{ttl}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{tempat_lahir}}`}}">{{"{{tempat_lahir}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{tanggal_lahir}}`}}">{{"{{tanggal_lahir}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{jenis_kelamin}}`}}">{{"{{jenis_kelamin}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{agama}}`}}">{{"{{agama}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{pekerjaan}}`}}">{{"{{pekerjaan}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{status_kawin}}`}}">{{"{{status_kawin}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{alamat_lengkap}}`}}">{{"{{alamat_lengkap}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{rt}}`}}">{{"{{rt}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{rw}}`}}">{{"{{rw}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{dusun}}`}}">{{"{{dusun}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{nama_desa}}`}}">{{"{{nama_desa}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{kecamatan}}`}}">{{"{{kecamatan}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{kabupaten}}`}}">{{"{{kabupaten}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{nama_kades}}`}}">{{"{{nama_kades}}"}}</button>
+      <button type="button" class="tag-btn" data-copy="{{`{{keperluan}}`}}">{{"{{keperluan}}"}}</button>
+      {{range .CustomFields}}
+      <button type="button" class="tag-btn" data-copy="{{"{{"}}{{.FieldKey}}{{"}}"}}">{{"{{"}}{{.FieldKey}}{{"}}"}}</button>
+      {{end}}
+    </div>
+  </div>
+</div>
+
+<!-- Modal Upload Word (.docx) -->
+<dialog class="modal" id="modalTemplateCreate">
+  <div class="modal-head">
+    <h3>Upload Template Word (.docx)</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/templates/create" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Kode Singkat *</label><input name="code" class="input" placeholder="Mis. SKTM-W" required></div>
+        <div class="field"><label>Kategori</label><input name="category" class="input" value="Surat Keterangan"></div>
+        <div class="field col-span-2"><label>Nama Template *</label><input name="name" class="input" placeholder="Mis. Surat Keterangan Tidak Mampu (Word)" required></div>
+        <div class="field">
+          <label>Kode Klasifikasi</label>
+          <select name="classification_code" class="select">
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field"><label>Format Nomor Surat</label><input name="number_format" class="input" value="{{"{{kode}}/{{urut}}/{{bulan_romawi}}/{{tahun}}"}}"></div>
+        <div class="field col-span-2"><label>File Template (.docx) *</label><input type="file" name="docx_file" class="input" accept=".docx" required></div>
+        <div class="field col-span-2"><label>Deskripsi</label><textarea name="description" class="textarea"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Upload &amp; Pindai Variabel</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal Template Baru -->
+<dialog class="modal" id="modalTemplateCreateHTML">
+  <div class="modal-head">
+    <h3>Buat Template Surat Baru</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/templates/create-html" method="post">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Kode Singkat *</label><input name="code" class="input" placeholder="Mis. SKL" required></div>
+        <div class="field"><label>Kategori</label><input name="category" class="input" value="Surat Layanan"></div>
+        <div class="field col-span-2"><label>Nama Surat *</label><input name="name" class="input" required></div>
+        <div class="field">
+          <label>Kode Klasifikasi</label>
+          <select name="classification_code" class="select">
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field">
+          <label>Kop Surat Otomatis</label>
+          <select name="header_mode" class="select">
+            <option value="1">Tampilkan Kop Desa</option>
+            <option value="0">Tanpa Kop (Isi Sendiri)</option>
+          </select>
+        </div>
+        <div class="field col-span-2"><label>Format Nomor Surat</label><input name="number_format" class="input" value="{{"{{kode}}/{{urut}}/{{bulan_romawi}}/{{tahun}}"}}"></div>
+        <div class="field col-span-2">
+          <label>Isi Format Surat *</label>
+          <textarea name="html_content" class="textarea" style="min-height:220px;font-family:monospace;font-size:0.85rem;" placeholder="Tuliskan format surat di sini..." required></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Template</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal Edit Template Word -->
+<dialog class="modal" id="modalWordEdit">
+  <div class="modal-head">
+    <h3>Ubah Template Word</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form id="formWordEdit" action="/templates/0/update" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Kode Singkat *</label><input name="code" class="input" required></div>
+        <div class="field"><label>Kategori</label><input name="category" class="input"></div>
+        <div class="field col-span-2"><label>Nama Template *</label><input name="name" class="input" required></div>
+        <div class="field"><label>Kode Klasifikasi</label>
+          <select name="classification_code" class="select">
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field"><label>Format Nomor Surat</label><input name="number_format" class="input"></div>
+        <div class="field col-span-2"><label>Ganti File Word (.docx, opsional)</label><input type="file" name="docx_file" class="input" accept=".docx"></div>
+        <div class="field col-span-2"><label>Deskripsi</label><textarea name="description" class="textarea"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

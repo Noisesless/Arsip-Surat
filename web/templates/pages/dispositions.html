@@ -1,0 +1,118 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Disposisi Surat</h1>
+    <p class="page-sub">Arahan tindak lanjut surat masuk dari pimpinan kepada perangkat desa.</p>
+  </div>
+  {{if hasRole .User "admin" "lurah"}}
+  <button type="button" class="btn btn-primary" data-open-modal="modalDispositionCreate">
+    <i class="ph ph-plus"></i><span>Buat Disposisi</span>
+  </button>
+  {{end}}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <form action="/disposisi" method="get" class="filter-bar">
+      <select name="status" class="select" onchange="this.form.submit()">
+        <option value="">Semua Status</option>
+        <option value="Menunggu" {{if eq .StatusFilter "Menunggu"}}selected{{end}}>Menunggu</option>
+        <option value="Diproses" {{if eq .StatusFilter "Diproses"}}selected{{end}}>Diproses</option>
+        <option value="Selesai" {{if eq .StatusFilter "Selesai"}}selected{{end}}>Selesai</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {{if .Dispositions}}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Surat Masuk</th>
+          <th>Dari / Tujuan</th>
+          <th>Instruksi</th>
+          <th>Batas Waktu</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Dispositions}}
+        <tr>
+          <td><strong>{{.AgendaNumber}}</strong><div class="small muted">{{.LetterSubject}}</div><div class="small muted">{{.Sender}}</div></td>
+          <td class="small"><div>Dari: {{.FromUser}}</div><div><strong>Ke: {{.ToRecipient}}</strong></div></td>
+          <td class="small">{{.Instruction}}</td>
+          <td class="small">{{if .Deadline}}{{fmtDate .Deadline}}{{else}}-{{end}}</td>
+          <td><span class="badge {{if eq .Status "Selesai"}}badge-success{{else if eq .Status "Diproses"}}badge-warning{{else}}badge-teal{{end}}">{{.Status}}</span></td>
+          <td>
+            <div class="actions">
+              <a href="/disposisi/{{.ID}}/cetak" target="_blank" class="btn btn-sm btn-icon" title="Cetak Lembar Disposisi"><i class="ph ph-printer"></i></a>
+              <form action="/disposisi/{{.ID}}/status" method="post" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <select name="status" class="select" style="padding:4px 8px;font-size:0.8rem;" onchange="this.form.submit()">
+                  <option value="Menunggu" {{if eq .Status "Menunggu"}}selected{{end}}>Menunggu</option>
+                  <option value="Diproses" {{if eq .Status "Diproses"}}selected{{end}}>Diproses</option>
+                  <option value="Selesai" {{if eq .Status "Selesai"}}selected{{end}}>Selesai</option>
+                </select>
+              </form>
+              {{if hasRole $.User "admin"}}
+              <form action="/disposisi/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus disposisi ini?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty"><i class="ph ph-git-branch"></i><p>Belum ada disposisi surat.</p></div>
+    {{end}}
+  </div>
+</div>
+
+<dialog class="modal" id="modalDispositionCreate">
+  <div class="modal-head">
+    <h3>Buat Lembar Disposisi</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/disposisi/create" method="post">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field col-span-2">
+          <label>Pilih Surat Masuk *</label>
+          <select name="incoming_letter_id" class="select" required>
+            <option value="">-- Pilih surat masuk --</option>
+            {{range .Incoming}}
+              <option value="{{.ID}}">{{.AgendaNumber}} — {{.Subject}} ({{.LetterNumber}})</option>
+            {{end}}
+          </select>
+        </div>
+        <div class="field col-span-2">
+          <label>Diteruskan Kepada *</label>
+          <input name="to_recipient" class="input" placeholder="Mis. Kasi Pemerintahan / Kaur Umum" required>
+        </div>
+        <div class="field col-span-2">
+          <label>Instruksi / Isi Disposisi *</label>
+          <textarea name="instruction" class="textarea" placeholder="Tindak lanjuti, siapkan jawaban, hadiri rapat, dll." required></textarea>
+        </div>
+        <div class="field">
+          <label>Batas Waktu</label>
+          <input type="date" name="deadline" class="input">
+        </div>
+        <div class="field">
+          <label>Catatan</label>
+          <input name="notes" class="input">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Disposisi</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

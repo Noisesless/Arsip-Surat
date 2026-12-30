@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Cetak Buku Agenda — {{.Settings.VillageName}}</title>
+  <style>
+    @page { size: {{.PaperCSS}}; margin: {{.PaperMargin}}; }
+    body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 24px; }
+    .kop { text-align: center; border-bottom: 3px double #111; padding-bottom: 8px; margin-bottom: 16px; }
+    .kop h2, .kop h3, .kop p { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; }
+    th, td { border: 1px solid #333; padding: 6px 8px; text-align: left; }
+    th { background: #f2f2f2; }
+    .no-print { margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+    @media print { .no-print { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+    <select aria-label="Ukuran Kertas" onchange="const u=new URL(window.location);u.searchParams.set('paper',this.value);window.location=u;">
+      <option value="A4" {{if eq .PaperCode "A4"}}selected{{end}}>A4</option>
+      <option value="F4" {{if eq .PaperCode "F4"}}selected{{end}}>F4</option>
+    </select>
+    <button onclick="window.close()">Tutup</button>
+  </div>
+  <div class="kop">
+    <h3>PEMERINTAH {{.Settings.Regency}} — KECAMATAN {{.Settings.District}}</h3>
+    <h2>KANTOR {{.Settings.VillageName}}</h2>
+    <p>BUKU AGENDA SURAT {{if or .From .To}}({{.From}} s/d {{.To}}){{end}}</p>
+  </div>
+  {{if or (eq .Kind "all") (eq .Kind "masuk")}}
+  <h3>Agenda Surat Masuk</h3>
+  <table>
+    <thead><tr><th>No. Agenda</th><th>No. Surat</th><th>Tgl Terima</th><th>Pengirim</th><th>Perihal</th><th>Status</th></tr></thead>
+    <tbody>
+      {{range .Incoming}}
+      <tr><td>{{.AgendaNumber}}</td><td>{{.LetterNumber}}</td><td>{{fmtDate .ReceivedDate}}</td><td>{{.Sender}}</td><td>{{.Subject}}</td><td>{{.Status}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{end}}
+  {{if or (eq .Kind "all") (eq .Kind "keluar")}}
+  <h3>Agenda Surat Keluar</h3>
+  <table>
+    <thead><tr><th>No. Surat</th><th>Tanggal</th><th>Tujuan</th><th>Perihal</th><th>Status</th></tr></thead>
+    <tbody>
+      {{range .Outgoing}}
+      <tr><td>{{.LetterNumber}}</td><td>{{fmtDate .LetterDate}}</td><td>{{.Recipient}}</td><td>{{.Subject}}</td><td>{{.Status}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{end}}
+</body>
+</html>

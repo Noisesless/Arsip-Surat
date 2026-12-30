@@ -1,0 +1,94 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Pengguna &amp; Hak Akses</h1>
+    <p class="page-sub">Kelola akun perangkat desa (Admin / Sekdes / Carik, Kepala Desa / Lurah, Operator).</p>
+  </div>
+  <button type="button" class="btn btn-primary" data-open-modal="modalUserCreate">
+    <i class="ph ph-user-plus"></i><span>Tambah Pengguna</span>
+  </button>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nama Lengkap</th>
+          <th>Username</th>
+          <th>Peran</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Users}}
+        <tr>
+          <td><strong>{{.FullName}}</strong></td>
+          <td><code>{{.Username}}</code></td>
+          <td><span class="badge badge-teal">{{.Role}}</span></td>
+          <td>
+            {{if .IsActive}}
+              <span class="badge badge-success">Aktif</span>
+            {{else}}
+              <span class="badge badge-error">Nonaktif</span>
+            {{end}}
+          </td>
+          <td>
+            <div class="actions">
+              <form action="/pengguna/{{.ID}}/toggle" method="post" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-sm">{{if .IsActive}}Nonaktifkan{{else}}Aktifkan{{end}}</button>
+              </form>
+              <form action="/pengguna/{{.ID}}/reset-password" method="post" class="inline-form" style="display:inline-flex;gap:6px;">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <input type="password" name="new_password" class="input" placeholder="Sandi baru" minlength="6" style="width:130px;padding:5px 8px;" required>
+                <button type="submit" class="btn btn-sm">Reset</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<dialog class="modal" id="modalUserCreate">
+  <div class="modal-head">
+    <h3>Tambah Pengguna Baru</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/pengguna/create" method="post">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field">
+          <label>Nama Lengkap</label>
+          <input name="full_name" class="input" required>
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input name="username" class="input" required>
+        </div>
+        <div class="field">
+          <label>Peran</label>
+          <select name="role" class="select" required>
+            <option value="operator">Operator / Staf Pelayanan</option>
+            <option value="lurah">Kepala Desa / Lurah</option>
+            <option value="admin">Admin / Sekdes / Carik</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Kata Sandi Awal</label>
+          <input name="password" type="password" class="input" minlength="6" required>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

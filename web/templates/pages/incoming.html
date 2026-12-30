@@ -1,0 +1,166 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Surat Masuk</h1>
+    <p class="page-sub">Catat surat masuk, arsipkan scan lampiran, dan teruskan ke disposisi.</p>
+  </div>
+  {{if hasRole .User "admin" "operator"}}
+  <button type="button" class="btn btn-primary" data-open-modal="modalIncomingCreate">
+    <i class="ph ph-plus"></i><span>Catat Surat Masuk</span>
+  </button>
+  {{end}}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <form action="/surat-masuk" method="get" class="filter-bar">
+      <input name="q" class="input" placeholder="Cari agenda, nomor, pengirim, perihal..." value="{{.Query}}" style="min-width:260px;">
+      <select name="status" class="select">
+        <option value="">Semua Status</option>
+        <option value="Baru" {{if eq .StatusFilter "Baru"}}selected{{end}}>Baru</option>
+        <option value="Didisposisikan" {{if eq .StatusFilter "Didisposisikan"}}selected{{end}}>Didisposisikan</option>
+        <option value="Selesai" {{if eq .StatusFilter "Selesai"}}selected{{end}}>Selesai</option>
+        <option value="Diarsipkan" {{if eq .StatusFilter "Diarsipkan"}}selected{{end}}>Diarsipkan</option>
+      </select>
+      <button type="submit" class="btn btn-sm"><i class="ph ph-magnifying-glass"></i><span>Filter</span></button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {{if .Letters}}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Agenda / Nomor</th>
+          <th>Pengirim &amp; Perihal</th>
+          <th>Tanggal</th>
+          <th>Sifat</th>
+          <th>Status</th>
+          <th>Lampiran &amp; Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Letters}}
+        <tr>
+          <td><strong>{{.AgendaNumber}}</strong><div class="small muted">{{.LetterNumber}}</div></td>
+          <td><div><strong>{{.Sender}}</strong></div><div class="small muted">{{.Subject}}</div></td>
+          <td class="small"><div>Terima: {{fmtDate .ReceivedDate}}</div><div class="muted">Surat: {{fmtDate .LetterDate}}</div></td>
+          <td><span class="badge {{if eq .Urgency "Segera"}}badge-error{{else if eq .Urgency "Penting"}}badge-warning{{else}}badge{{end}}">{{.Urgency}}</span></td>
+          <td><span class="badge {{if eq .Status "Selesai"}}badge-success{{else if eq .Status "Didisposisikan"}}badge-warning{{else}}badge-teal{{end}}">{{.Status}}</span></td>
+          <td>
+            <div class="actions">
+              {{if .Attachment}}
+                <a href="/surat-masuk/{{.ID}}/lampiran" target="_blank" class="btn btn-sm btn-icon" title="Lihat Lampiran"><i class="ph ph-paperclip"></i></a>
+              {{end}}
+              {{if hasRole $.User "admin" "operator" "lurah"}}
+              <button type="button" class="btn btn-sm btn-icon" title="Ubah" data-edit-incoming="{{toJSON .}}">
+                <i class="ph ph-pencil-simple"></i>
+              </button>
+              {{end}}
+              {{if hasRole $.User "admin"}}
+              <form action="/surat-masuk/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus surat masuk {{.AgendaNumber}}?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty"><i class="ph ph-tray-arrow-down"></i><p>Belum ada surat masuk tercatat.</p></div>
+    {{end}}
+  </div>
+</div>
+
+<dialog class="modal" id="modalIncomingCreate">
+  <div class="modal-head">
+    <h3>Catat Surat Masuk</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/surat-masuk/create" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>No. Agenda</label><input name="agenda_number" class="input" value="{{.NextAgenda}}"></div>
+        <div class="field"><label>Nomor Surat Asal *</label><input name="letter_number" class="input" required></div>
+        <div class="field"><label>Tanggal Surat</label><input type="date" name="letter_date" class="input" value="{{.Today}}"></div>
+        <div class="field"><label>Tanggal Diterima</label><input type="date" name="received_date" class="input" value="{{.Today}}"></div>
+        <div class="field col-span-2"><label>Pengirim / Instansi Asal *</label><input name="sender" class="input" required></div>
+        <div class="field col-span-2"><label>Perihal *</label><input name="subject" class="input" required></div>
+        <div class="field">
+          <label>Sifat Surat</label>
+          <select name="urgency" class="select">
+            <option value="Biasa">Biasa</option>
+            <option value="Penting">Penting</option>
+            <option value="Segera">Segera</option>
+            <option value="Rahasia">Rahasia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Klasifikasi</label>
+          <select name="classification" class="select">
+            <option value="">-- Pilih --</option>
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field col-span-2"><label>Scan Lampiran (PDF / JPG / PNG)</label><input type="file" name="attachment" class="input" accept=".pdf,.jpg,.jpeg,.png,.webp"></div>
+        <div class="field col-span-2"><label>Catatan</label><textarea name="notes" class="textarea"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Surat Masuk</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="modalIncomingEdit">
+  <div class="modal-head">
+    <h3>Ubah Surat Masuk</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form id="formIncomingEdit" action="/surat-masuk/0/update" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Nomor Surat Asal *</label><input name="letter_number" class="input" required></div>
+        <div class="field"><label>Status</label>
+          <select name="status" class="select">
+            <option value="Baru">Baru</option>
+            <option value="Didisposisikan">Didisposisikan</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Diarsipkan">Diarsipkan</option>
+          </select>
+        </div>
+        <div class="field"><label>Tanggal Surat</label><input type="date" name="letter_date" class="input"></div>
+        <div class="field"><label>Tanggal Diterima</label><input type="date" name="received_date" class="input"></div>
+        <div class="field col-span-2"><label>Pengirim / Instansi Asal *</label><input name="sender" class="input" required></div>
+        <div class="field col-span-2"><label>Perihal *</label><input name="subject" class="input" required></div>
+        <div class="field"><label>Sifat Surat</label>
+          <select name="urgency" class="select">
+            <option value="Biasa">Biasa</option>
+            <option value="Penting">Penting</option>
+            <option value="Segera">Segera</option>
+            <option value="Rahasia">Rahasia</option>
+          </select>
+        </div>
+        <div class="field"><label>Klasifikasi</label>
+          <select name="classification" class="select">
+            <option value="">-- Pilih --</option>
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field col-span-2"><label>Ganti Lampiran (opsional)</label><input type="file" name="attachment" class="input" accept=".pdf,.jpg,.jpeg,.png,.webp"></div>
+        <div class="field col-span-2"><label>Catatan</label><textarea name="notes" class="textarea"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

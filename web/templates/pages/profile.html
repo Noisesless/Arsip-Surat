@@ -1,0 +1,41 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Profil Akun</h1>
+    <p class="page-sub">Kelola informasi akun dan kata sandi Anda.</p>
+  </div>
+</div>
+
+<div class="split-grid">
+  <div class="panel">
+    <div class="panel-header"><h2>Informasi Pengguna</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
+      <div><span class="muted small">Nama Lengkap</span><div><strong>{{.User.FullName}}</strong></div></div>
+      <div><span class="muted small">Username</span><div><code>{{.User.Username}}</code></div></div>
+      <div><span class="muted small">Peran</span><div><span class="badge badge-teal">{{.User.Role}}</span></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>Ubah Kata Sandi</h2></div>
+    <form action="/profile/password" method="post" class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <div class="field">
+        <label>Kata Sandi Lama</label>
+        <input type="password" name="old_password" class="input" required>
+      </div>
+      <div class="field">
+        <label>Kata Sandi Baru</label>
+        <input type="password" name="new_password" class="input" minlength="6" required>
+      </div>
+      <div class="field">
+        <label>Ulangi Kata Sandi Baru</label>
+        <input type="password" name="confirm_password" class="input" minlength="6" required>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary"><i class="ph ph-lock-key"></i><span>Simpan Kata Sandi</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+{{end}}

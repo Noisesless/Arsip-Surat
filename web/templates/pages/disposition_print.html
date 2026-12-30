@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Lembar Disposisi — {{.Disposition.AgendaNumber}}</title>
+  <style>
+    @page { size: {{.PaperCSS}}; margin: {{.PaperMargin}}; }
+    body { font-family: Arial, sans-serif; color: #111; margin: 24px; font-size: 13px; line-height: 1.45; }
+    .kop { text-align: center; border-bottom: 3px double #111; padding-bottom: 10px; margin-bottom: 18px; }
+    .kop h2, .kop h3, .kop p { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    td, th { border: 1px solid #333; padding: 8px 10px; vertical-align: top; }
+    .label { width: 28%; font-weight: bold; background: #f5f5f5; }
+    .no-print { margin-bottom: 16px; display: flex; gap: 8px; align-items: center; }
+    @media print { .no-print { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+    <select aria-label="Ukuran Kertas" onchange="window.location.search='?paper='+this.value">
+      <option value="A4" {{if eq .PaperCode "A4"}}selected{{end}}>A4</option>
+      <option value="F4" {{if eq .PaperCode "F4"}}selected{{end}}>F4</option>
+    </select>
+    <button onclick="window.close()">Tutup</button>
+  </div>
+  <div class="kop">
+    <h3>PEMERINTAH {{.Settings.Regency}}</h3>
+    <h3>KECAMATAN {{.Settings.District}}</h3>
+    <h2>KANTOR {{.Settings.VillageName}}</h2>
+    <p>{{.Settings.Address}}</p>
+  </div>
+  <h3 style="text-align:center;text-decoration:underline;margin-bottom:14px;">LEMBAR DISPOSISI</h3>
+  <table>
+    <tr><td class="label">No. Agenda</td><td>{{.Disposition.AgendaNumber}}</td><td class="label">Sifat</td><td>{{.Urgency}}</td></tr>
+    <tr><td class="label">Nomor Surat</td><td>{{.Disposition.LetterNumber}}</td><td class="label">Tgl. Surat</td><td>{{fmtDate .LetterDate}}</td></tr>
+    <tr><td class="label">Pengirim</td><td>{{.Disposition.Sender}}</td><td class="label">Tgl. Terima</td><td>{{fmtDate .ReceivedDate}}</td></tr>
+    <tr><td class="label">Perihal</td><td colspan="3">{{.Disposition.LetterSubject}}</td></tr>
+    <tr><td class="label">Dari</td><td>{{.Disposition.FromUser}}</td><td class="label">Diteruskan Kepada</td><td>{{.Disposition.ToRecipient}}</td></tr>
+    <tr><td class="label">Batas Waktu</td><td>{{if .Disposition.Deadline}}{{fmtDate .Disposition.Deadline}}{{else}}-{{end}}</td><td class="label">Status</td><td>{{.Disposition.Status}}</td></tr>
+    <tr><td class="label" style="height:120px;">Isi Disposisi / Instruksi</td><td colspan="3">{{.Disposition.Instruction}}{{if .Disposition.Notes}}<br><br><em>Catatan: {{.Disposition.Notes}}</em>{{end}}</td></tr>
+  </table>
+  <div style="margin-top:32px;display:flex;justify-content:flex-end;">
+    <div style="text-align:center;width:240px;">
+      <p>{{.Settings.VillageName}}, {{fmtDate .ReceivedDate}}</p>
+      <p>{{.Settings.HeadTitle}}</p>
+      <br><br><br>
+      <p><strong><u>{{.Settings.HeadName}}</u></strong></p>
+    </div>
+  </div>
+</body>
+</html>

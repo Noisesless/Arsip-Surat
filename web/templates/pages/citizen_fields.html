@@ -1,0 +1,85 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Kolom Database Warga</h1>
+    <p class="page-sub">Tambah atau hapus kolom kustom sesuai kebutuhan pendataan desa. Otomatis tersedia di form warga, Excel, dan template Word.</p>
+  </div>
+  <a href="/warga" class="btn"><i class="ph ph-arrow-left"></i><span>Kembali ke Data Warga</span></a>
+</div>
+
+<div class="split-grid">
+  <div class="panel">
+    <div class="panel-header"><h2>Kolom Kustom Dinamis</h2></div>
+    <div class="panel-body">
+      {{if hasRole .User "admin"}}
+      <form action="/warga/fields/create" method="post" class="form-grid" style="margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--vibe-border);">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+        <div class="field">
+          <label>Label Kolom *</label>
+          <input name="label" class="input" placeholder="Mis. No. BPJS / Nama Usaha" required>
+        </div>
+        <div class="field">
+          <label>Kunci Variabel Word (opsional)</label>
+          <input name="field_key" class="input" placeholder="Mis. no_bpjs">
+          <span class="hint">Akan dipakai di Word sebagai <code>{{"{{no_bpjs}}"}}</code></span>
+        </div>
+        <div class="field">
+          <label>Tipe Input</label>
+          <select name="field_type" class="select">
+            <option value="text">Teks Singkat</option>
+            <option value="number">Angka</option>
+            <option value="date">Tanggal</option>
+            <option value="textarea">Teks Panjang</option>
+          </select>
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary"><i class="ph ph-plus"></i><span>Tambah Kolom</span></button>
+        </div>
+      </form>
+      {{end}}
+
+      <div class="table-wrap">
+        {{if .Fields}}
+        <table class="data-table">
+          <thead>
+            <tr><th>Label</th><th>Placeholder Word</th><th>Tipe</th><th>Aksi</th></tr>
+          </thead>
+          <tbody>
+            {{range .Fields}}
+            <tr>
+              <td><strong>{{.Label}}</strong></td>
+              <td><button type="button" class="tag-btn" data-copy="{{"{{"}}{{.FieldKey}}{{"}}"}}">{{"{{"}}{{.FieldKey}}{{"}}"}}</button></td>
+              <td class="muted">{{.FieldType}}</td>
+              <td>
+                {{if and (hasRole $.User "admin") (not .IsSystem)}}
+                <form action="/warga/fields/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus kolom {{.Label}}?');">
+                  <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                  <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+                </form>
+                {{end}}
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+        {{else}}
+        <div class="empty"><p>Belum ada kolom kustom. Tambahkan di atas jika diperlukan.</p></div>
+        {{end}}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>Kolom Standar Bawaan</h2></div>
+    <div class="panel-body">
+      <p class="muted small" style="margin-bottom:12px;">Klik tag untuk menyalin placeholder ke clipboard.</p>
+      <div class="tag-list">
+        {{range .StandardFields}}
+          <button type="button" class="tag-btn" data-copy="{{"{{"}}{{.Key}}{{"}}"}}">{{"{{"}}{{.Key}}{{"}}"}}</button>
+        {{end}}
+        <button type="button" class="tag-btn" data-copy="{{`{{nama}}`}}">{{"{{nama}}"}}</button>
+      </div>
+    </div>
+  </div>
+</div>
+{{end}}

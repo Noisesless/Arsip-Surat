@@ -1,0 +1,186 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Buat &amp; Cetak Surat</h1>
+    <p class="page-sub">Pilih jenis surat, cari data warga, lalu cetak atau simpan PDF.</p>
+  </div>
+  <a href="/templates" class="btn"><i class="ph ph-file-text"></i><span>Kelola Template</span></a>
+</div>
+
+{{if .Selected}}
+<div class="split-grid">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Formulir Cetak</h2>
+      <form action="/templates/generate" method="get" class="actions">
+        <select name="template_id" class="select" onchange="this.form.submit()" style="max-width:320px;">
+          {{range .Templates}}
+            <option value="{{.ID}}" {{if eq $.Selected.ID .ID}}selected{{end}}>{{.Name}}</option>
+          {{end}}
+        </select>
+      </form>
+    </div>
+    <form action="/templates/generate" method="post" class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input type="hidden" name="template_id" value="{{.Selected.ID}}">
+      <input type="hidden" name="citizen_id" id="citizenIdField" value="">
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Nomor Surat</label>
+          <input name="letter_number" class="input" value="{{.SuggestedNumber}}" required>
+        </div>
+        <div class="field">
+          <label>Tanggal Surat</label>
+          <input type="date" name="letter_date" class="input" value="{{.Today}}" required>
+        </div>
+      </div>
+
+      <div class="field picker">
+        <label>Cari Data Warga (NIK / Nama)</label>
+        <input id="citizenSearchInput" type="text" class="input" placeholder="Ketik minimal 1 huruf nama atau NIK warga..." autocomplete="off">
+        <div id="citizenPickerResults" class="picker-results"></div>
+        <span id="selectedCitizenBox" class="hint">Kosongkan jika surat ditujukan umum (tanpa data warga).</span>
+      </div>
+
+      <div style="border-top:1px solid var(--vibe-border);padding-top:14px;">
+        <div class="form-grid">
+          <div class="field">
+            <label>Format Tanda Tangan</label>
+            <select name="signer_mode" id="signerModeSelect" class="select">
+              <option value="kades">{{.Settings.HeadTitle}} (Langsung)</option>
+              <option value="an">a.n. {{.Settings.HeadTitle}}</option>
+              <option value="ub">u.b. Sekretaris Desa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Pilih Pejabat</label>
+            <select name="signer_official_id" id="signerOfficialSelect" class="select">
+              <option value="">-- Sesuai Pengaturan Desa --</option>
+              {{range .Officials}}
+                <option value="{{.ID}}" data-name="{{.Name}}" data-title="{{.Title}}" data-nip="{{.NIP}}">{{.Name}} — {{.Title}}</option>
+              {{end}}
+            </select>
+          </div>
+        </div>
+        <div id="signerCustomFields" class="form-grid mt-2" style="display:none;">
+          <div class="field">
+            <label>Jabatan Penandatangan</label>
+            <input name="signer_title" id="signerTitleInput" class="input" placeholder="Mis. Sekretaris Desa / Kasi Pemerintahan">
+          </div>
+          <div class="field">
+            <label>Nama Penandatangan</label>
+            <input name="signer_name" id="signerNameInput" class="input" placeholder="Nama lengkap pejabat">
+          </div>
+          <div class="field">
+            <label>NIP / NIAP (opsional)</label>
+            <input name="signer_nip" id="signerNipInput" class="input" placeholder="-">
+          </div>
+        </div>
+      </div>
+
+      {{if .Selected.FormFields}}
+      <div style="border-top:1px solid var(--vibe-border);padding-top:14px;">
+        <h3 style="margin-bottom:10px;font-size:0.95rem;">Isian Khusus Surat ({{.Selected.Name}})</h3>
+        <div class="form-grid">
+          {{range .Selected.FormFields}}
+          <div class="field {{if eq .Type "textarea"}}col-span-2{{end}}">
+            <label>{{.Name}}{{if .Required}} *{{end}}</label>
+            {{if eq .Type "textarea"}}
+              <textarea name="var_{{.InputName}}" class="textarea" placeholder="{{.Description}}" {{if .Required}}required{{end}}></textarea>
+            {{else if eq .Type "select-manual"}}
+              <select name="var_{{.InputName}}" class="select" {{if .Required}}required{{end}}>
+                <option value="">-- Pilih --</option>
+                {{range .Options}}<option value="{{.}}">{{.}}</option>{{end}}
+              </select>
+            {{else if eq .Type "date"}}
+              <input type="date" name="var_{{.InputName}}" class="input" {{if .Required}}required{{end}}>
+            {{else if eq .Type "time"}}
+              <input type="time" name="var_{{.InputName}}" class="input" {{if .Required}}required{{end}}>
+            {{else if eq .Type "number"}}
+              <input type="number" name="var_{{.InputName}}" class="input" placeholder="{{.Description}}" {{if .Required}}required{{end}}>
+            {{else}}
+              <input type="text" name="var_{{.InputName}}" class="input" placeholder="{{.Description}}" {{if .Required}}required{{end}}>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+
+      {{if .ManualFields}}
+      <div style="border-top:1px solid var(--vibe-border);padding-top:14px;">
+        <h3 style="margin-bottom:10px;font-size:0.95rem;">Variabel Tambahan</h3>
+        <div class="form-grid">
+          {{range .ManualFields}}
+          <div class="field">
+            <label><code>{{.}}</code></label>
+            <input name="var_{{.}}" class="input" placeholder="Isi nilai untuk {{.}}">
+          </div>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;">
+        <input type="checkbox" name="record_outgoing" value="1" checked>
+        <span>Catat otomatis ke Buku Surat Keluar</span>
+      </label>
+
+      <div class="actions">
+        {{if eq .Selected.Engine "html"}}
+        <button type="submit" class="btn" formaction="/templates/generate?preview=1" formtarget="_blank">
+          <i class="ph ph-eye"></i>
+          <span>Lihat Sebelum Cetak</span>
+        </button>
+        {{end}}
+        <button type="submit" class="btn btn-primary">
+          <i class="ph ph-printer"></i>
+          <span>{{if eq .Selected.Engine "html"}}Cetak / Simpan PDF{{else}}Unduh Surat{{end}}</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>Riwayat Cetak Terakhir</h2></div>
+    <div class="table-wrap">
+      {{if .History}}
+      <table class="data-table">
+        <thead>
+          <tr><th>Surat / Nomor</th><th>Warga</th><th></th></tr>
+        </thead>
+        <tbody>
+          {{range .History}}
+          <tr>
+            <td><strong>{{.TemplateName}}</strong><div class="small muted">{{.LetterNumber}}</div></td>
+            <td class="small">{{.CitizenName}}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <div class="actions" style="justify-content:flex-end;">
+                {{if eq .OutputType "html"}}
+                  <a href="/riwayat-surat/{{.ID}}/cetak" target="_blank" class="btn btn-sm btn-icon" title="Cetak A4 / PDF"><i class="ph ph-printer"></i></a>
+                {{else}}
+                  <a href="/riwayat-surat/{{.ID}}/download" class="btn btn-sm btn-icon" title="Unduh ulang Word"><i class="ph ph-download-simple"></i></a>
+                {{end}}
+                {{if hasRole $.User "admin"}}
+                  <form action="/riwayat-surat/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus riwayat cetak {{.LetterNumber}}?');">
+                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                    <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus Riwayat"><i class="ph ph-trash"></i></button>
+                  </form>
+                {{end}}
+              </div>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="empty"><p>Belum ada riwayat cetak surat.</p></div>
+      {{end}}
+    </div>
+  </div>
+</div>
+{{else}}
+<div class="panel"><div class="empty"><i class="ph ph-file-doc"></i><p>Belum ada template aktif. Silakan tambah template terlebih dahulu.</p></div></div>
+{{end}}
+{{end}}

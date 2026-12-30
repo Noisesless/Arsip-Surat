@@ -1,0 +1,146 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Surat Keluar</h1>
+    <p class="page-sub">Catatan surat keluar manual maupun hasil cetak otomatis dari template Word.</p>
+  </div>
+  <div class="actions">
+    <a href="/templates/generate" class="btn"><i class="ph ph-printer"></i><span>Cetak dari Template</span></a>
+    {{if hasRole .User "admin" "operator"}}
+    <button type="button" class="btn btn-primary" data-open-modal="modalOutgoingCreate">
+      <i class="ph ph-plus"></i><span>Catat Surat Keluar</span>
+    </button>
+    {{end}}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <form action="/surat-keluar" method="get" class="filter-bar">
+      <input name="q" class="input" placeholder="Cari nomor surat, tujuan, perihal..." value="{{.Query}}" style="min-width:260px;">
+      <button type="submit" class="btn btn-sm"><i class="ph ph-magnifying-glass"></i><span>Cari</span></button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    {{if .Letters}}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nomor Surat</th>
+          <th>Tanggal</th>
+          <th>Tujuan &amp; Perihal</th>
+          <th>Klasifikasi</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Letters}}
+        <tr>
+          <td><strong>{{.LetterNumber}}</strong></td>
+          <td class="small">{{fmtDate .LetterDate}}</td>
+          <td><div><strong>{{.Recipient}}</strong></div><div class="small muted">{{.Subject}}</div></td>
+          <td><code>{{if .Classification}}{{.Classification}}{{else}}-{{end}}</code></td>
+          <td><span class="badge badge-success">{{.Status}}</span></td>
+          <td>
+            <div class="actions">
+              {{if .Attachment}}
+                <a href="/surat-keluar/{{.ID}}/lampiran" target="_blank" class="btn btn-sm btn-icon" title="Unduh Lampiran"><i class="ph ph-paperclip"></i></a>
+              {{end}}
+              {{if hasRole $.User "admin" "operator" "lurah"}}
+              <button type="button" class="btn btn-sm btn-icon" title="Ubah" data-edit-outgoing="{{toJSON .}}">
+                <i class="ph ph-pencil-simple"></i>
+              </button>
+              {{end}}
+              {{if hasRole $.User "admin"}}
+              <form action="/surat-keluar/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus surat keluar {{.LetterNumber}}?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </div>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty"><i class="ph ph-tray-arrow-up"></i><p>Belum ada surat keluar tercatat.</p></div>
+    {{end}}
+  </div>
+</div>
+
+<dialog class="modal" id="modalOutgoingCreate">
+  <div class="modal-head">
+    <h3>Catat Surat Keluar</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/surat-keluar/create" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Nomor Surat</label><input name="letter_number" class="input" value="{{.NextNumber}}"></div>
+        <div class="field"><label>Tanggal Surat</label><input type="date" name="letter_date" class="input" value="{{.Today}}"></div>
+        <div class="field col-span-2"><label>Tujuan / Penerima *</label><input name="recipient" class="input" required></div>
+        <div class="field col-span-2"><label>Perihal *</label><input name="subject" class="input" required></div>
+        <div class="field">
+          <label>Klasifikasi</label>
+          <select name="classification" class="select">
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select name="status" class="select">
+            <option value="Diterbitkan">Diterbitkan</option>
+            <option value="Draft">Draft</option>
+            <option value="Diarsipkan">Diarsipkan</option>
+          </select>
+        </div>
+        <div class="field col-span-2"><label>Lampiran Arsip (PDF / JPG / PNG / DOCX)</label><input type="file" name="attachment" class="input" accept=".pdf,.jpg,.jpeg,.png,.docx"></div>
+        <div class="field col-span-2"><label>Catatan</label><textarea name="notes" class="textarea"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Surat Keluar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="modal" id="modalOutgoingEdit">
+  <div class="modal-head">
+    <h3>Ubah Surat Keluar</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form id="formOutgoingEdit" action="/surat-keluar/0/update" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>Nomor Surat *</label><input name="letter_number" class="input" required></div>
+        <div class="field"><label>Tanggal Surat</label><input type="date" name="letter_date" class="input"></div>
+        <div class="field col-span-2"><label>Tujuan / Penerima *</label><input name="recipient" class="input" required></div>
+        <div class="field col-span-2"><label>Perihal *</label><input name="subject" class="input" required></div>
+        <div class="field"><label>Klasifikasi</label>
+          <select name="classification" class="select">
+            {{range .Classifications}}<option value="{{.Code}}">{{.Code}} — {{.Name}}</option>{{end}}
+          </select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select name="status" class="select">
+            <option value="Diterbitkan">Diterbitkan</option>
+            <option value="Draft">Draft</option>
+            <option value="Diarsipkan">Diarsipkan</option>
+          </select>
+        </div>
+        <div class="field col-span-2"><label>Ganti Lampiran (opsional)</label><input type="file" name="attachment" class="input" accept=".pdf,.jpg,.jpeg,.png,.docx"></div>
+        <div class="field col-span-2"><label>Catatan</label><textarea name="notes" class="textarea"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

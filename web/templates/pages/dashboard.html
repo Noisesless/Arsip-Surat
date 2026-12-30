@@ -1,0 +1,263 @@
+{{define "content"}}
+<section class="dash-hero">
+  <div>
+    <div class="dash-hero-eyebrow">{{.Settings.VillageName}} · {{.Settings.District}}</div>
+    <h1>Selamat Datang, {{.User.FullName}}</h1>
+    <p class="dash-hero-sub">Ringkasan aktivitas persuratan, disposisi, dan layanan administrasi warga.</p>
+  </div>
+  <div class="dash-clock-box">
+    <div class="dash-clock-time" id="dashClockTime">--:--:--</div>
+    <div class="dash-clock-date" id="dashClockDate">-</div>
+  </div>
+</section>
+
+<section class="kpi-grid">
+  <a href="/surat-masuk" class="kpi-card kpi-link">
+    <div class="kpi-top">
+      <span>Surat Masuk</span>
+      <span class="kpi-icon-tile tile-teal"><i class="ph ph-tray-arrow-down"></i></span>
+    </div>
+    <div class="kpi-val">{{.Stats.IncomingTotal}}</div>
+    <div class="kpi-foot">{{.Stats.IncomingPending}} menunggu tindak lanjut</div>
+  </a>
+  <a href="/surat-keluar" class="kpi-card kpi-link">
+    <div class="kpi-top">
+      <span>Surat Keluar</span>
+      <span class="kpi-icon-tile tile-slate"><i class="ph ph-tray-arrow-up"></i></span>
+    </div>
+    <div class="kpi-val">{{.Stats.OutgoingTotal}}</div>
+    <div class="kpi-foot">{{.Stats.GeneratedTotal}} dicetak dari template</div>
+  </a>
+  <a href="/disposisi" class="kpi-card kpi-link">
+    <div class="kpi-top">
+      <span>Disposisi Aktif</span>
+      <span class="kpi-icon-tile tile-amber"><i class="ph ph-git-branch"></i></span>
+    </div>
+    <div class="kpi-val">{{.Stats.DispositionActive}}</div>
+    <div class="kpi-foot">Perlu diproses atau selesai</div>
+  </a>
+  <a href="/warga" class="kpi-card kpi-link">
+    <div class="kpi-top">
+      <span>Data Warga</span>
+      <span class="kpi-icon-tile tile-green"><i class="ph ph-users"></i></span>
+    </div>
+    <div class="kpi-val">{{.Stats.CitizenTotal}}</div>
+    <div class="kpi-foot">{{.Stats.TemplateActive}} format surat aktif</div>
+  </a>
+</section>
+
+<section class="dash-bento">
+  <div class="dash-col">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Statistik Persuratan (6 Bulan)</h2>
+        <div class="trend-legend">
+          <span><span class="legend-dot dot-in"></span>Masuk</span>
+          <span><span class="legend-dot dot-out"></span>Keluar</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="trend-chart">
+          {{range .MonthlyTrend}}
+          <div class="trend-group">
+            <div class="trend-bars">
+              <div class="trend-bar bar-in {{if eq .Incoming 0}}bar-empty{{end}}" style="height: {{.InPct}}%;" title="{{.Label}}: {{.Incoming}} surat masuk"></div>
+              <div class="trend-bar bar-out {{if eq .Outgoing 0}}bar-empty{{end}}" style="height: {{.OutPct}}%;" title="{{.Label}}: {{.Outgoing}} surat keluar"></div>
+            </div>
+            <div class="trend-label">{{.Label}}</div>
+          </div>
+          {{end}}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Surat Masuk Terbaru</h2>
+        <a href="/surat-masuk" class="btn btn-sm">Lihat Semua</a>
+      </div>
+      <div class="table-wrap">
+        {{if .RecentIncoming}}
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Agenda</th>
+              <th>Pengirim &amp; Perihal</th>
+              <th>Tanggal</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .RecentIncoming}}
+            <tr>
+              <td><strong>{{.AgendaNumber}}</strong><div class="small muted">{{.LetterNumber}}</div></td>
+              <td><div>{{.Sender}}</div><div class="small muted">{{.Subject}}</div></td>
+              <td class="small">{{fmtDate .ReceivedDate}}</td>
+              <td>
+                <span class="badge {{if eq .Status "Selesai"}}badge-success{{else if eq .Status "Didisposisikan"}}badge-warning{{else}}badge-teal{{end}}">{{.Status}}</span>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+        {{else}}
+        <div class="empty">
+          <i class="ph ph-tray"></i>
+          <p>Belum ada surat masuk tercatat.</p>
+        </div>
+        {{end}}
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-col">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Kalender</h2>
+        <span class="small muted" id="calYearLabel"></span>
+      </div>
+      <div class="panel-body">
+        <div class="cal-head">
+          <button type="button" class="btn btn-icon btn-sm" id="calPrevBtn" aria-label="Bulan sebelumnya"><i class="ph ph-caret-left"></i></button>
+          <span class="cal-month" id="calMonthLabel">-</span>
+          <button type="button" class="btn btn-icon btn-sm" id="calNextBtn" aria-label="Bulan berikutnya"><i class="ph ph-caret-right"></i></button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2>Akses Cepat</h2></div>
+      <div class="panel-body">
+        <div class="quick-grid">
+          <a href="/templates/generate" class="quick-tile"><i class="ph ph-printer"></i><span>Cetak Surat</span></a>
+          <a href="/surat-masuk" class="quick-tile"><i class="ph ph-tray-arrow-down"></i><span>Surat Masuk</span></a>
+          <a href="/disposisi" class="quick-tile"><i class="ph ph-git-branch"></i><span>Disposisi</span></a>
+          <a href="/warga/import" class="quick-tile"><i class="ph ph-file-xls"></i><span>Import Warga</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Riwayat Cetak Terakhir</h2>
+        <a href="/templates/generate" class="btn btn-sm">Cetak Baru</a>
+      </div>
+      <div class="table-wrap">
+        {{if .RecentHistory}}
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Surat</th>
+              <th>Warga</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .RecentHistory}}
+            <tr>
+              <td><strong>{{.TemplateName}}</strong><div class="small muted">{{.LetterNumber}}</div></td>
+              <td class="small">{{.CitizenName}}</td>
+              <td style="text-align:right;">
+                {{if eq .OutputType "html"}}
+                  <a href="/riwayat-surat/{{.ID}}/cetak" target="_blank" class="btn btn-sm btn-icon" title="Cetak A4 / PDF">
+                    <i class="ph ph-printer"></i>
+                  </a>
+                {{else}}
+                  <a href="/riwayat-surat/{{.ID}}/download" class="btn btn-sm btn-icon" title="Unduh Word">
+                    <i class="ph ph-download-simple"></i>
+                  </a>
+                {{end}}
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+        {{else}}
+        <div class="empty">
+          <i class="ph ph-file-text"></i>
+          <p>Belum ada surat yang dicetak.</p>
+        </div>
+        {{end}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var daysID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    var monthsID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var timeEl = document.getElementById('dashClockTime');
+    var dateEl = document.getElementById('dashClockDate');
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function tick() {
+      var d = new Date();
+      if (timeEl) timeEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      if (dateEl) dateEl.textContent = daysID[d.getDay()] + ', ' + d.getDate() + ' ' + monthsID[d.getMonth()] + ' ' + d.getFullYear();
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    var calGrid = document.getElementById('calGrid');
+    var calMonth = document.getElementById('calMonthLabel');
+    var calYear = document.getElementById('calYearLabel');
+    var prevBtn = document.getElementById('calPrevBtn');
+    var nextBtn = document.getElementById('calNextBtn');
+    var today = new Date();
+    var viewYear = today.getFullYear();
+    var viewMonth = today.getMonth();
+
+    function renderCal() {
+      if (!calGrid) return;
+      calGrid.innerHTML = '';
+      if (calMonth) calMonth.textContent = monthsID[viewMonth];
+      if (calYear) calYear.textContent = viewYear;
+      var dows = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      dows.forEach(function (label, idx) {
+        var el = document.createElement('div');
+        el.className = 'cal-dow';
+        el.textContent = label;
+        if (idx === 6) el.style.color = 'var(--vibe-error)';
+        calGrid.appendChild(el);
+      });
+      var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      var startOffset = (firstDay + 6) % 7; // Monday start
+      var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      var prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+
+      for (var i = startOffset - 1; i >= 0; i--) {
+        var p = document.createElement('div');
+        p.className = 'cal-day muted-day';
+        p.textContent = prevMonthDays - i;
+        calGrid.appendChild(p);
+      }
+      for (var day = 1; day <= daysInMonth; day++) {
+        var cell = document.createElement('div');
+        var dow = new Date(viewYear, viewMonth, day).getDay();
+        var cls = 'cal-day';
+        if (day === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear()) {
+          cls += ' today';
+        } else if (dow === 0) {
+          cls += ' sunday';
+        }
+        cell.className = cls;
+        cell.textContent = day;
+        calGrid.appendChild(cell);
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCal();
+    });
+    if (nextBtn) nextBtn.addEventListener('click', function () {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCal();
+    });
+    renderCal();
+  })();
+</script>
+{{end}}

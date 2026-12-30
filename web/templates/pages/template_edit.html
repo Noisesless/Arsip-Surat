@@ -1,0 +1,43 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Edit Template Surat</h1>
+    <p class="page-sub"><code>{{.Template.Code}}</code> — {{.Template.Name}}</p>
+  </div>
+  <div class="actions">
+    <a href="/templates/{{.Template.ID}}/preview" target="_blank" class="btn"><i class="ph ph-eye"></i><span>Lihat Utuh</span></a>
+    <a href="/templates/generate?template_id={{.Template.ID}}" class="btn"><i class="ph ph-printer"></i><span>Uji Cetak</span></a>
+    <a href="/templates" class="btn"><i class="ph ph-arrow-left"></i><span>Kembali</span></a>
+  </div>
+</div>
+
+<div class="panel">
+  <form action="/templates/{{.Template.ID}}/update-html" method="post" class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="form-grid">
+      <div class="field"><label>Nama Template *</label><input name="name" class="input" value="{{.Template.Name}}" required></div>
+      <div class="field"><label>Kategori</label><input name="category" class="input" value="{{.Template.Category}}"></div>
+      <div class="field"><label>Kode Klasifikasi</label><input name="classification_code" class="input" value="{{.Template.ClassificationCode}}"></div>
+      <div class="field"><label>Format Nomor Surat</label><input name="number_format" class="input" value="{{.Template.NumberFormat}}"></div>
+      <div class="field">
+        <label>Kop Surat Otomatis</label>
+        <select name="header_mode" class="select">
+          <option value="1" {{if eq .Template.HeaderMode 1}}selected{{end}}>Tampilkan Kop Desa</option>
+          <option value="0" {{if eq .Template.HeaderMode 0}}selected{{end}}>Tanpa Kop (Isi Sendiri)</option>
+        </select>
+      </div>
+      <div class="field"><label>Deskripsi</label><input name="description" class="input" value="{{.Template.Description}}"></div>
+    </div>
+
+    <div class="field">
+      <label>Isi Format Surat</label>
+      <textarea name="html_content" class="textarea" style="min-height:420px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:0.84rem;line-height:1.5;" required>{{.Template.HTMLContent}}</textarea>
+      <span class="hint">Gunakan penanda seperti <code>[nama]</code>, <code>[nik]</code>, <code>[ttl]</code>, dan <code>[alamat_lengkap]</code> untuk terisi otomatis dari data warga.</span>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk"></i><span>Simpan Perubahan</span></button>
+    </div>
+  </form>
+</div>
+{{end}}

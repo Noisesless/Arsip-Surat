@@ -1,0 +1,228 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Pengaturan Instansi</h1>
+    <p class="page-sub">Identitas desa/kalurahan yang otomatis dipakai pada seluruh format surat.</p>
+  </div>
+  {{if hasRole .User "admin"}}
+  <div class="actions">
+    <a href="/backup" class="btn"><i class="ph ph-download-simple"></i><span>Download Backup DB</span></a>
+  </div>
+  {{end}}
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>Profil Desa / Kalurahan</h2></div>
+  <form action="/pengaturan" method="post" enctype="multipart/form-data" class="panel-body">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="form-grid">
+      <div class="field">
+        <label>Nama Desa / Kalurahan</label>
+        <input name="village_name" class="input" value="{{.Settings.VillageName}}" required>
+      </div>
+      <div class="field">
+        <label>Kode Wilayah Desa</label>
+        <input name="village_code" class="input" value="{{.Settings.VillageCode}}">
+      </div>
+      <div class="field">
+        <label>Kecamatan / Kapanewon</label>
+        <input name="district" class="input" value="{{.Settings.District}}">
+      </div>
+      <div class="field">
+        <label>Kabupaten / Kota</label>
+        <input name="regency" class="input" value="{{.Settings.Regency}}">
+      </div>
+      <div class="field">
+        <label>Provinsi</label>
+        <input name="province" class="input" value="{{.Settings.Province}}">
+      </div>
+      <div class="field">
+        <label>Kode Pos</label>
+        <input name="postal_code" class="input" value="{{.Settings.PostalCode}}">
+      </div>
+      <div class="field col-span-2">
+        <label>Alamat Kantor</label>
+        <input name="address" class="input" value="{{.Settings.Address}}">
+      </div>
+      <div class="field">
+        <label>Telepon</label>
+        <input name="phone" class="input" value="{{.Settings.Phone}}">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input name="email" class="input" value="{{.Settings.Email}}">
+      </div>
+      <div class="field">
+        <label>Jabatan Pimpinan</label>
+        <input name="head_title" class="input" value="{{.Settings.HeadTitle}}" placeholder="Kepala Desa / Lurah">
+      </div>
+      <div class="field">
+        <label>Nama Kepala Desa / Lurah</label>
+        <input name="head_name" class="input" value="{{.Settings.HeadName}}">
+      </div>
+      <div class="field">
+        <label>NIP / NIAP Kepala</label>
+        <input name="head_nip" class="input" value="{{.Settings.HeadNIP}}">
+      </div>
+      <div class="field">
+        <label>Nama Sekretaris Desa / Carik</label>
+        <input name="secretary_name" class="input" value="{{.Settings.SecretaryName}}">
+      </div>
+      <div class="field">
+        <label>NIP Sekretaris / Carik</label>
+        <input name="secretary_nip" class="input" value="{{.Settings.SecretaryNIP}}">
+      </div>
+      <div class="field">
+        <label>Logo Instansi (PNG/JPG/WEBP)</label>
+        <input type="file" name="logo" class="input" accept=".png,.jpg,.jpeg,.webp">
+        {{if .Settings.LogoFilename}}
+          <span class="hint" style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+            <img src="/branding/{{.Settings.LogoFilename}}" alt="Logo" style="width:36px;height:36px;object-fit:contain;">
+            <span>Logo aktif</span>
+          </span>
+        {{end}}
+      </div>
+      <div class="field col-span-2" style="border-top:1px solid var(--vibe-border);padding-top:14px;">
+        <label>Penomoran Surat</label>
+        <select name="numbering_mode" class="select">
+          <option value="per_service_all" {{if eq .Settings.NumberingMode "per_service_all"}}selected{{end}}>Nomor berurutan untuk masing-masing surat masuk dan keluar; dan untuk semua surat layanan</option>
+          <option value="per_service_type" {{if eq .Settings.NumberingMode "per_service_type"}}selected{{end}}>Nomor berurutan untuk masing-masing surat masuk dan keluar; dan untuk setiap surat layanan dengan jenis yang sama</option>
+          <option value="global" {{if eq .Settings.NumberingMode "global"}}selected{{end}}>Nomor berurutan untuk keseluruhan surat layanan, masuk dan keluar</option>
+          <option value="per_classification" {{if eq .Settings.NumberingMode "per_classification"}}selected{{end}}>Nomor berurutan untuk masing-masing klasifikasi surat yang sama</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ukuran Kertas Cetak / PDF Default</label>
+        <select name="paper_size" class="select">
+          <option value="A4" {{if eq .Settings.DefaultPaperSize "A4"}}selected{{end}}>A4 (210 × 297 mm)</option>
+          <option value="F4" {{if eq .Settings.DefaultPaperSize "F4"}}selected{{end}}>F4 / Folio (215 × 330 mm)</option>
+        </select>
+      </div>
+    </div>
+    {{if hasRole .User "admin"}}
+    <div class="mt-4 actions">
+      <button type="submit" class="btn btn-primary"><i class="ph ph-floppy-disk"></i><span>Simpan Pengaturan</span></button>
+    </div>
+    {{end}}
+  </form>
+  {{if and (hasRole .User "admin") .Settings.LogoFilename}}
+  <div style="padding:0 20px 20px;">
+    <form action="/pengaturan/hapus-logo" method="post" class="inline-form" onsubmit="return confirm('Hapus logo instansi saat ini?');">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <button type="submit" class="btn btn-danger btn-sm"><i class="ph ph-trash"></i><span>Hapus Logo</span></button>
+    </form>
+  </div>
+  {{end}}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Perangkat Desa / Pamong</h2>
+  </div>
+  <div class="panel-body">
+    <p class="muted small" style="margin-bottom:12px;">Daftar pejabat untuk pilihan penandatangan (Kepala Desa, a.n., dan u.b.) saat mencetak surat.</p>
+    {{if hasRole .User "admin"}}
+    <form action="/perangkat/create" method="post" class="filter-bar" style="margin-bottom:16px;">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input name="name" class="input" placeholder="Nama lengkap pejabat" required>
+      <input name="title" class="input" placeholder="Jabatan (mis. Kasi Pemerintahan)" required>
+      <input name="nip" class="input" placeholder="NIP / NIAP (opsional)">
+      <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-plus"></i><span>Tambah</span></button>
+    </form>
+    {{end}}
+    <div class="table-wrap">
+      {{if .Officials}}
+      <table class="data-table">
+        <thead><tr><th>Nama</th><th>Jabatan</th><th>NIP / NIAP</th><th></th></tr></thead>
+        <tbody>
+          {{range .Officials}}
+          <tr>
+            <td><strong>{{.Name}}</strong></td>
+            <td>{{.Title}}</td>
+            <td class="muted">{{.NIP}}</td>
+            <td style="text-align:right;">
+              {{if hasRole $.User "admin"}}
+              <form action="/perangkat/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus perangkat {{.Name}}?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+      {{else}}
+      <div class="empty"><p>Belum ada data perangkat desa.</p></div>
+      {{end}}
+    </div>
+  </div>
+</div>
+
+{{if hasRole .User "admin"}}
+<div class="panel">
+  <div class="panel-header">
+    <h2>Backup &amp; Restore Database</h2>
+    <a href="/backup" class="btn btn-sm"><i class="ph ph-download-simple"></i><span>Download Backup Sekarang</span></a>
+  </div>
+  <div class="panel-body" style="display:flex;flex-direction:column;gap:16px;">
+    <form action="/backup/restore" method="post" enctype="multipart/form-data" class="filter-bar" onsubmit="return confirm('Restore akan mengganti database saat ini setelah aplikasi dibuka ulang. Backup pengaman dibuat otomatis. Lanjutkan?');">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input type="file" name="backup_file" class="input" accept=".db" required style="max-width:320px;">
+      <button type="submit" class="btn btn-danger btn-sm"><i class="ph ph-arrow-counter-clockwise"></i><span>Restore dari File .db</span></button>
+    </form>
+    {{if .Backups}}
+    <div>
+      <p class="small muted" style="margin-bottom:8px;">Snapshot backup otomatis di <code>data/backups/</code> (menyimpan 14 harian terakhir):</p>
+      <div class="tag-list">
+        {{range .Backups}}
+          <span class="badge">{{.}}</span>
+        {{end}}
+      </div>
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Kode Klasifikasi Surat</h2>
+  </div>
+  <div class="panel-body">
+    {{if hasRole .User "admin"}}
+    <form action="/klasifikasi/create" method="post" class="filter-bar" style="margin-bottom:16px;">
+      <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+      <input name="code" class="input" placeholder="Kode (mis. 470)" style="width:140px;" required>
+      <input name="name" class="input" placeholder="Nama klasifikasi" required>
+      <input name="description" class="input" placeholder="Keterangan singkat" style="flex:1;">
+      <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-plus"></i><span>Tambah</span></button>
+    </form>
+    {{end}}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Kode</th><th>Nama</th><th>Keterangan</th><th></th></tr>
+        </thead>
+        <tbody>
+          {{range .Classifications}}
+          <tr>
+            <td><code>{{.Code}}</code></td>
+            <td><strong>{{.Name}}</strong></td>
+            <td class="muted">{{.Description}}</td>
+            <td style="text-align:right;">
+              {{if hasRole $.User "admin"}}
+              <form action="/klasifikasi/{{.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus klasifikasi ini?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{{end}}

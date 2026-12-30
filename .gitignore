@@ -1,0 +1,31 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime data & uploads
+data/
+uploads/
+*.db
+*.db-wal
+*.db-shm
+
+# Binaries
+*.exe
+*.exe~
+arsip-surat
+dist/
+bin/
+
+# Generated test outputs & standalone exe folder
+test-output/
+exe/
+
+# AI workflow local snapshot
+app-context.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

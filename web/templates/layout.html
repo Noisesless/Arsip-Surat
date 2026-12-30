@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} — {{.Settings.VillageName}}</title>
+  <script>try{if(localStorage.getItem('arsip_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(_){}</script>
+  <link rel="stylesheet" href="/static/vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/vendor/phosphor/style.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        {{if .Settings.LogoFilename}}
+          <img class="brand-logo" src="/branding/{{.Settings.LogoFilename}}" alt="Logo">
+        {{else}}
+          <div class="brand-mark"><i class="ph ph-buildings"></i></div>
+        {{end}}
+        <div>
+          <div class="brand-title">Arsip Surat</div>
+          <div class="brand-sub">{{.Settings.VillageName}}</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-group-label">Utama</div>
+          <a href="/" class="nav-link {{if eq .CurrentPath "/"}}active{{end}}">
+            <i class="ph ph-squares-four"></i><span>Ringkasan</span>
+          </a>
+          <a href="/templates/generate" class="nav-link {{if eq .CurrentPath "/templates/generate"}}active{{end}}">
+            <i class="ph ph-printer"></i><span>Buat &amp; Cetak Surat</span>
+          </a>
+        </div>
+
+        <div>
+          <div class="nav-group-label">Surat Menyurat</div>
+          <a href="/surat-masuk" class="nav-link {{if eq .CurrentPath "/surat-masuk"}}active{{end}}">
+            <i class="ph ph-tray-arrow-down"></i><span>Surat Masuk</span>
+          </a>
+          <a href="/disposisi" class="nav-link {{if eq .CurrentPath "/disposisi"}}active{{end}}">
+            <i class="ph ph-git-branch"></i><span>Disposisi</span>
+          </a>
+          <a href="/surat-keluar" class="nav-link {{if eq .CurrentPath "/surat-keluar"}}active{{end}}">
+            <i class="ph ph-tray-arrow-up"></i><span>Surat Keluar</span>
+          </a>
+          <a href="/agenda" class="nav-link {{if eq .CurrentPath "/agenda"}}active{{end}}">
+            <i class="ph ph-book-open-text"></i><span>Buku Agenda</span>
+          </a>
+        </div>
+
+        <div>
+          <div class="nav-group-label">Data Master</div>
+          <a href="/warga" class="nav-link {{if eq .CurrentPath "/warga"}}active{{end}}">
+            <i class="ph ph-users"></i><span>Database Warga</span>
+          </a>
+          <a href="/warga/fields" class="nav-link {{if eq .CurrentPath "/warga/fields"}}active{{end}}">
+            <i class="ph ph-columns"></i><span>Kolom Warga</span>
+          </a>
+          <a href="/templates" class="nav-link {{if eq .CurrentPath "/templates"}}active{{end}}">
+            <i class="ph ph-file-text"></i><span>Template Surat</span>
+          </a>
+        </div>
+
+        {{if hasRole .User "admin" "lurah"}}
+        <div>
+          <div class="nav-group-label">Administrasi</div>
+          <a href="/pengaturan" class="nav-link {{if eq .CurrentPath "/pengaturan"}}active{{end}}">
+            <i class="ph ph-gear"></i><span>Pengaturan Desa</span>
+          </a>
+          {{if hasRole .User "admin"}}
+          <a href="/pengguna" class="nav-link {{if eq .CurrentPath "/pengguna"}}active{{end}}">
+            <i class="ph ph-shield-check"></i><span>Pengguna</span>
+          </a>
+          <a href="/backup" class="nav-link">
+            <i class="ph ph-database"></i><span>Backup Database</span>
+          </a>
+          {{end}}
+          <a href="/petunjuk" class="nav-link {{if eq .CurrentPath "/petunjuk"}}active{{end}}">
+            <i class="ph ph-question"></i><span>Petunjuk Penggunaan</span>
+          </a>
+        </div>
+        {{else}}
+        <div>
+          <div class="nav-group-label">Bantuan</div>
+          <a href="/petunjuk" class="nav-link {{if eq .CurrentPath "/petunjuk"}}active{{end}}">
+            <i class="ph ph-question"></i><span>Petunjuk Penggunaan</span>
+          </a>
+        </div>
+        {{end}}
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/profile" class="user-chip">
+          <div class="user-avatar">{{slice .User.FullName 0 1}}</div>
+          <div class="user-meta">
+            <div class="user-name">{{.User.FullName}}</div>
+            <div class="user-role">{{.User.Role}}</div>
+          </div>
+        </a>
+        <form action="/logout" method="post" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button type="submit" class="btn btn-icon" title="Keluar">
+            <i class="ph ph-sign-out"></i>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu">
+            <i class="ph ph-list"></i>
+          </button>
+          <h3>{{.Title}}</h3>
+        </div>
+        <div class="actions">
+          <button type="button" class="theme-switch" id="themeToggle" role="switch" aria-checked="false" aria-label="Mode Gelap" title="Ganti mode terang / gelap">
+            <span class="theme-track"><span class="theme-thumb"></span></span>
+            <i class="ph ph-sun" id="themeToggleIcon"></i>
+            <span id="themeToggleLabel">Terang</span>
+          </button>
+          <a href="/templates/generate" class="btn btn-primary btn-sm">
+            <i class="ph ph-plus"></i><span>Cetak Surat</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="content">
+        {{if .FlashMsg}}
+          <div class="alert {{if eq .FlashKind "error"}}alert-error{{else}}alert-success{{end}}">
+            <i class="ph {{if eq .FlashKind "error"}}ph-warning-circle{{else}}ph-check-circle{{end}}"></i>
+            <span>{{.FlashMsg}}</span>
+          </div>
+        {{end}}
+        {{template "content" .}}
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

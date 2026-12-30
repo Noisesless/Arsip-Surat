@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk — {{.Settings.VillageName}}</title>
+  <script>try{if(localStorage.getItem('arsip_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(_){}</script>
+  <link rel="stylesheet" href="/static/vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/vendor/phosphor/style.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="auth-split-body">
+  <button type="button" class="theme-switch auth-theme-corner" id="themeToggle" role="switch" aria-checked="false" aria-label="Mode Gelap" title="Ganti mode terang / gelap">
+    <span class="theme-track"><span class="theme-thumb"></span></span>
+    <i class="ph ph-sun" id="themeToggleIcon"></i>
+    <span id="themeToggleLabel">Terang</span>
+  </button>
+  <main class="auth-split">
+    <section class="auth-aside">
+      <div class="auth-aside-inner">
+        {{if .Settings.LogoFilename}}
+          <img class="auth-logo" src="/branding/{{.Settings.LogoFilename}}" alt="Logo {{.Settings.VillageName}}">
+        {{else}}
+          <div class="auth-logo-fallback"><i class="ph ph-buildings"></i></div>
+        {{end}}
+        <div class="auth-aside-copy">
+          <div class="auth-inst">{{.Settings.VillageName}}</div>
+          <p class="auth-region">{{.Settings.District}} · {{.Settings.Regency}}</p>
+        </div>
+      </div>
+      <div class="auth-aside-foot">
+        <h2>Arsip &amp; Persuratan Desa</h2>
+        <p>Pengelolaan surat masuk, surat keluar, disposisi, data warga, dan cetak layanan surat dalam satu ruang kerja.</p>
+      </div>
+    </section>
+
+    <section class="auth-main">
+      <div class="auth-form-wrap">
+        <div class="auth-heading">
+          <h1>Masuk</h1>
+          <p>Gunakan akun perangkat desa untuk membuka sistem.</p>
+        </div>
+
+        {{if .FlashMsg}}
+          <div class="alert alert-error">
+            <i class="ph ph-warning-circle"></i>
+            <span>{{.FlashMsg}}</span>
+          </div>
+        {{end}}
+
+        <form action="/login" method="post" class="auth-form">
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" class="input input-lg" type="text" autocomplete="username" placeholder="Masukkan username" required autofocus>
+          </div>
+          <div class="field">
+            <label for="password">Kata Sandi</label>
+            <div class="password-wrap">
+              <input id="password" name="password" class="input input-lg password-input" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+              <button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                <i class="ph ph-eye" id="togglePasswordIcon"></i>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="captcha">Kode Keamanan</label>
+            <div class="captcha-row">
+              <img id="captchaImg" class="captcha-img" src="/login/captcha" alt="Kode keamanan" width="150" height="44">
+              <button type="button" class="btn btn-icon" id="refreshCaptchaBtn" aria-label="Muat ulang kode" title="Muat ulang kode">
+                <i class="ph ph-arrows-clockwise"></i>
+              </button>
+            </div>
+            <input id="captcha" name="captcha" class="input input-lg" type="text" autocomplete="off" placeholder="Ketik 5 karakter di atas" maxlength="8" required style="text-transform:uppercase;letter-spacing:0.12em;">
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg">
+            <span>Masuk</span>
+            <i class="ph ph-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var pwInput = document.getElementById('password');
+      var pwBtn = document.getElementById('togglePasswordBtn');
+      var pwIcon = document.getElementById('togglePasswordIcon');
+      if (pwInput && pwBtn && pwIcon) {
+        pwBtn.addEventListener('click', function () {
+          var show = pwInput.type === 'password';
+          pwInput.type = show ? 'text' : 'password';
+          pwIcon.className = show ? 'ph ph-eye-slash' : 'ph ph-eye';
+          pwBtn.title = show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+          pwBtn.setAttribute('aria-label', pwBtn.title);
+        });
+      }
+      var capImg = document.getElementById('captchaImg');
+      var capBtn = document.getElementById('refreshCaptchaBtn');
+      if (capImg && capBtn) {
+        capBtn.addEventListener('click', function () {
+          capImg.src = '/login/captcha?t=' + Date.now();
+        });
+      }
+      var tBtn = document.getElementById('themeToggle');
+      var tIcon = document.getElementById('themeToggleIcon');
+      var tLabel = document.getElementById('themeToggleLabel');
+      function syncThemeUI() {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (tBtn) tBtn.setAttribute('aria-checked', dark ? 'true' : 'false');
+        if (tIcon) tIcon.className = dark ? 'ph ph-moon' : 'ph ph-sun';
+        if (tLabel) tLabel.textContent = dark ? 'Gelap' : 'Terang';
+      }
+      syncThemeUI();
+      if (tBtn) {
+        tBtn.addEventListener('click', function () {
+          var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+          else document.documentElement.removeAttribute('data-theme');
+          try { localStorage.setItem('arsip_theme', next); } catch (_) {}
+          syncThemeUI();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

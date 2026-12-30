@@ -1,0 +1,258 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Database Warga</h1>
+    <p class="page-sub">{{.Total}} data warga terdaftar. Mendukung kolom dinamis &amp; import Excel.</p>
+  </div>
+  <div class="actions">
+    <a href="/warga/fields" class="btn"><i class="ph ph-columns"></i><span>Kolom Dinamis</span></a>
+    <a href="/warga/import" class="btn"><i class="ph ph-upload-simple"></i><span>Import Excel</span></a>
+    <a href="/warga/export" class="btn"><i class="ph ph-download-simple"></i><span>Export Excel</span></a>
+    {{if hasRole .User "admin" "operator"}}
+    <button type="button" class="btn btn-primary" data-open-modal="modalCitizenCreate">
+      <i class="ph ph-plus"></i><span>Tambah Warga</span>
+    </button>
+    {{end}}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <form action="/warga" method="get" class="filter-bar">
+      <input name="q" class="input" placeholder="Cari NIK, No KK, Nama, Alamat..." value="{{.Query}}" style="min-width:260px;">
+      <select name="dusun" class="select">
+        <option value="">Semua Dusun</option>
+        {{range .Hamlets}}
+          <option value="{{.}}" {{if eq $.Hamlet .}}selected{{end}}>{{.}}</option>
+        {{end}}
+      </select>
+      <button type="submit" class="btn btn-sm"><i class="ph ph-magnifying-glass"></i><span>Cari</span></button>
+      {{if or .Query .Hamlet}}<a href="/warga" class="btn btn-sm">Reset</a>{{end}}
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {{if .Citizens}}
+    <table class="data-table" style="white-space:nowrap;">
+      <thead>
+        <tr>
+          <th>Aksi</th>
+          <th>No. KK</th>
+          <th>Nama Kepala Keluarga</th>
+          <th>Alamat (Desa)</th>
+          <th>Alamat Lengkap</th>
+          <th>Dusun</th>
+          <th>RT</th>
+          <th>RW</th>
+          <th>Kode Pos</th>
+          <th>Kecamatan</th>
+          <th>Kabupaten/Kota</th>
+          <th>Provinsi</th>
+          <th>Dikeluarkan Tanggal</th>
+          <th>No Urut</th>
+          <th>Nama Lengkap</th>
+          <th>NIK</th>
+          <th>Jenis Kelamin</th>
+          <th>Tempat Lahir</th>
+          <th>Tanggal Lahir (YYYY-MM-DD)</th>
+          <th>Agama</th>
+          <th>Pendidikan</th>
+          <th>Jenis Pekerjaan</th>
+          <th>Golongan Darah</th>
+          <th>Status Perkawinan</th>
+          <th>Tanggal Perkawinan (YYYY-MM-DD)</th>
+          <th>Status Hubungan Dalam Keluarga</th>
+          <th>Kewarganegaraan</th>
+          <th>No. Paspor</th>
+          <th>No. KITAP</th>
+          <th>NIK Ayah</th>
+          <th>Nama Ayah</th>
+          <th>Tanggal Lahir Ayah (YYYY-MM-DD)</th>
+          <th>NIK Ibu</th>
+          <th>Nama Ibu</th>
+          <th>Tanggal Lahir Ibu (YYYY-MM-DD)</th>
+          <th>Nama Berkas PDF</th>
+          <th>Status Penduduk</th>
+          {{range .ExtraFields}}
+          <th>{{.Label}}</th>
+          {{end}}
+        </tr>
+      </thead>
+      <tbody>
+        {{range $c := .Citizens}}
+        <tr>
+          <td>
+            <div class="actions">
+              {{if hasRole $.User "admin" "operator"}}
+              <button type="button" class="btn btn-sm btn-icon" title="Ubah" data-edit-citizen="{{citizenJSON $c}}">
+                <i class="ph ph-pencil-simple"></i>
+              </button>
+              <form action="/warga/{{$c.ID}}/delete" method="post" class="inline-form" onsubmit="return confirm('Hapus data warga {{$c.FullName}}?');">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}">
+                <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Hapus"><i class="ph ph-trash"></i></button>
+              </form>
+              {{end}}
+            </div>
+          </td>
+          <td>{{$c.NoKK}}</td>
+          <td>{{customVal $c.CustomData "nama_kepala_keluarga"}}</td>
+          <td>{{customVal $c.CustomData "alamat_desa"}}</td>
+          <td>{{$c.Address}}</td>
+          <td>{{$c.Hamlet}}</td>
+          <td>{{$c.RT}}</td>
+          <td>{{$c.RW}}</td>
+          <td>{{customVal $c.CustomData "kode_pos"}}</td>
+          <td>{{customVal $c.CustomData "kecamatan"}}</td>
+          <td>{{customVal $c.CustomData "kabupaten_kota"}}</td>
+          <td>{{customVal $c.CustomData "provinsi"}}</td>
+          <td>{{customVal $c.CustomData "dikeluarkan_tanggal"}}</td>
+          <td>{{customVal $c.CustomData "no_urut_kk"}}</td>
+          <td><strong>{{$c.FullName}}</strong></td>
+          <td><code>{{$c.NIK}}</code></td>
+          <td>{{$c.Gender}}</td>
+          <td>{{$c.BirthPlace}}</td>
+          <td>{{$c.BirthDate}}</td>
+          <td>{{$c.Religion}}</td>
+          <td>{{$c.Education}}</td>
+          <td>{{$c.Occupation}}</td>
+          <td>{{$c.BloodType}}</td>
+          <td>{{$c.MaritalStatus}}</td>
+          <td>{{customVal $c.CustomData "tanggal_perkawinan"}}</td>
+          <td>{{customVal $c.CustomData "hubungan_keluarga"}}</td>
+          <td>{{$c.Citizenship}}</td>
+          <td>{{customVal $c.CustomData "no_paspor"}}</td>
+          <td>{{customVal $c.CustomData "no_kitap"}}</td>
+          <td>{{customVal $c.CustomData "nik_ayah"}}</td>
+          <td>{{$c.FatherName}}</td>
+          <td>{{customVal $c.CustomData "tgl_lahir_ayah"}}</td>
+          <td>{{customVal $c.CustomData "nik_ibu"}}</td>
+          <td>{{$c.MotherName}}</td>
+          <td>{{customVal $c.CustomData "tgl_lahir_ibu"}}</td>
+          <td>{{customVal $c.CustomData "nama_berkas_pdf"}}</td>
+          <td>
+            <span class="badge {{if eq $c.ResidenceStatus "Aktif"}}badge-success{{else if eq $c.ResidenceStatus "Pindah"}}badge-warning{{else}}badge-error{{end}}">{{$c.ResidenceStatus}}</span>
+          </td>
+          {{range $.ExtraFields}}
+          <td>{{customVal $c.CustomData .FieldKey}}</td>
+          {{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <div class="empty">
+      <i class="ph ph-users"></i>
+      <p>Belum ada data warga. Tambahkan manual atau import dari file Excel (.xlsx).</p>
+    </div>
+    {{end}}
+  </div>
+
+  <div class="pagination">
+    <span>Halaman {{.Page}} dari {{.TotalPages}} ({{.Total}} warga)</span>
+    <div class="actions">
+      {{if gt .Page 1}}
+        <a href="/warga?page={{sub .Page 1}}&q={{.Query}}&dusun={{.Hamlet}}" class="btn btn-sm">Sebelumnya</a>
+      {{end}}
+      {{if lt .Page .TotalPages}}
+        <a href="/warga?page={{add .Page 1}}&q={{.Query}}&dusun={{.Hamlet}}" class="btn btn-sm">Berikutnya</a>
+      {{end}}
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Warga -->
+<dialog class="modal" id="modalCitizenCreate">
+  <div class="modal-head">
+    <h3>Tambah Data Warga</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form action="/warga/create" method="post">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>NIK *</label><input name="nik" class="input" required></div>
+        <div class="field"><label>No. KK</label><input name="no_kk" class="input"></div>
+        <div class="field col-span-2"><label>Nama Lengkap *</label><input name="full_name" class="input" required></div>
+        <div class="field"><label>Jenis Kelamin</label><select name="gender" class="select"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+        <div class="field"><label>Agama</label><input name="religion" class="input" placeholder="Islam / Kristen / ..."></div>
+        <div class="field"><label>Tempat Lahir</label><input name="birth_place" class="input"></div>
+        <div class="field"><label>Tanggal Lahir</label><input type="date" name="birth_date" class="input"></div>
+        <div class="field"><label>Status Kawin</label><select name="marital_status" class="select"><option value="Belum Kawin">Belum Kawin</option><option value="Kawin">Kawin</option><option value="Cerai Hidup">Cerai Hidup</option><option value="Cerai Mati">Cerai Mati</option></select></div>
+        <div class="field"><label>Pendidikan</label><input name="education" class="input"></div>
+        <div class="field"><label>Pekerjaan</label><input name="occupation" class="input"></div>
+        <div class="field"><label>Golongan Darah</label><input name="blood_type" class="input" placeholder="A / B / AB / O"></div>
+        <div class="field"><label>Kewarganegaraan</label><input name="citizenship" class="input" value="WNI"></div>
+        <div class="field"><label>Status Penduduk</label><select name="residence_status" class="select"><option value="Aktif">Aktif</option><option value="Pindah">Pindah</option><option value="Meninggal">Meninggal</option></select></div>
+        <div class="field col-span-2"><label>Alamat</label><input name="address" class="input"></div>
+        <div class="field"><label>RT</label><input name="rt" class="input"></div>
+        <div class="field"><label>RW</label><input name="rw" class="input"></div>
+        <div class="field col-span-2"><label>Dusun / Padukuhan</label><input name="hamlet" class="input"></div>
+        <div class="field"><label>Nama Ayah</label><input name="father_name" class="input"></div>
+        <div class="field"><label>Nama Ibu</label><input name="mother_name" class="input"></div>
+        {{range .Fields}}
+        <div class="field">
+          <label>{{.Label}}</label>
+          {{if eq .FieldType "textarea"}}
+            <textarea name="custom_{{.FieldKey}}" class="textarea"></textarea>
+          {{else}}
+            <input name="custom_{{.FieldKey}}" type="{{if eq .FieldType "number"}}number{{else if eq .FieldType "date"}}date{{else}}text{{end}}" class="input">
+          {{end}}
+        </div>
+        {{end}}
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Simpan Warga</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal Edit Warga -->
+<dialog class="modal" id="modalCitizenEdit">
+  <div class="modal-head">
+    <h3>Ubah Data Warga</h3>
+    <button type="button" class="btn btn-icon btn-sm" data-close-modal><i class="ph ph-x"></i></button>
+  </div>
+  <form id="formCitizenEdit" action="/warga/0/update" method="post">
+    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field"><label>NIK *</label><input name="nik" class="input" required></div>
+        <div class="field"><label>No. KK</label><input name="no_kk" class="input"></div>
+        <div class="field col-span-2"><label>Nama Lengkap *</label><input name="full_name" class="input" required></div>
+        <div class="field"><label>Jenis Kelamin</label><select name="gender" class="select"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+        <div class="field"><label>Agama</label><input name="religion" class="input"></div>
+        <div class="field"><label>Tempat Lahir</label><input name="birth_place" class="input"></div>
+        <div class="field"><label>Tanggal Lahir</label><input type="date" name="birth_date" class="input"></div>
+        <div class="field"><label>Status Kawin</label><select name="marital_status" class="select"><option value="Belum Kawin">Belum Kawin</option><option value="Kawin">Kawin</option><option value="Cerai Hidup">Cerai Hidup</option><option value="Cerai Mati">Cerai Mati</option></select></div>
+        <div class="field"><label>Pendidikan</label><input name="education" class="input"></div>
+        <div class="field"><label>Pekerjaan</label><input name="occupation" class="input"></div>
+        <div class="field"><label>Golongan Darah</label><input name="blood_type" class="input"></div>
+        <div class="field"><label>Kewarganegaraan</label><input name="citizenship" class="input"></div>
+        <div class="field"><label>Status Penduduk</label><select name="residence_status" class="select"><option value="Aktif">Aktif</option><option value="Pindah">Pindah</option><option value="Meninggal">Meninggal</option></select></div>
+        <div class="field col-span-2"><label>Alamat</label><input name="address" class="input"></div>
+        <div class="field"><label>RT</label><input name="rt" class="input"></div>
+        <div class="field"><label>RW</label><input name="rw" class="input"></div>
+        <div class="field col-span-2"><label>Dusun / Padukuhan</label><input name="hamlet" class="input"></div>
+        <div class="field"><label>Nama Ayah</label><input name="father_name" class="input"></div>
+        <div class="field"><label>Nama Ibu</label><input name="mother_name" class="input"></div>
+        {{range .Fields}}
+        <div class="field">
+          <label>{{.Label}}</label>
+          {{if eq .FieldType "textarea"}}
+            <textarea name="custom_{{.FieldKey}}" class="textarea"></textarea>
+          {{else}}
+            <input name="custom_{{.FieldKey}}" type="{{if eq .FieldType "number"}}number{{else if eq .FieldType "date"}}date{{else}}text{{end}}" class="input">
+          {{end}}
+        </div>
+        {{end}}
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close-modal>Batal</button>
+      <button type="submit" class="btn btn-primary">Perbarui Data</button>
+    </div>
+  </form>
+</dialog>
+{{end}}

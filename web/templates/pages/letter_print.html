@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{{.Title}}</title>
+  <style id="pageSizeRule">@page { size: {{.PaperCSS}}; margin: {{.PaperMargin}}; }</style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.45;
+      color: #000;
+      margin: 0;
+      padding: 20px;
+      background: #f1f5f9;
+    }
+    .toolbar {
+      max-width: 215mm;
+      margin: 0 auto 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-family: system-ui, sans-serif;
+    }
+    .toolbar button, .toolbar a, .toolbar select {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .toolbar .primary {
+      background: #008080;
+      border-color: #008080;
+      color: #fff;
+    }
+    .sheet {
+      width: {{.PaperWidth}};
+      min-height: {{.PaperHeight}};
+      margin: 0 auto;
+      padding: {{.PaperMargin}};
+      background: #fff;
+      border: 1px solid #cbd5e1;
+    }
+    .kop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 82px;
+      border-bottom: 3px double #000;
+      padding: 0 88px 10px;
+      margin-bottom: 16px;
+    }
+    .kop-logo {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-54%);
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+    }
+    .kop-text { text-align: center; width: 100%; }
+    .kop-text .l1 { font-size: 13pt; font-weight: bold; text-transform: uppercase; line-height: 1.2; }
+    .kop-text .l2 { font-size: 15.5pt; font-weight: bold; text-transform: uppercase; line-height: 1.2; margin-top: 1px; }
+    .kop-text .l3 { font-size: 9.5pt; margin-top: 4px; }
+    .letter-body table { border-collapse: collapse; max-width: 100%; height: auto !important; }
+    .letter-body table tr { height: auto !important; }
+    .letter-body table td, .letter-body table th { vertical-align: top !important; height: auto !important; line-height: 1.45; }
+    .letter-body .sig-date { white-space: nowrap !important; display: inline-block; }
+    .letter-body .sig-gap { display: block; height: 56px; }
+    .letter-body .sig-gap-cell { height: 56px !important; padding: 0 !important; border: none !important; }
+    .letter-body img { max-width: 100%; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { width: auto !important; min-height: auto !important; border: none; padding: 0 !important; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="primary" onclick="window.print()">Cetak / Simpan PDF</button>
+    <select id="paperSelect" aria-label="Ukuran Kertas">
+      <option value="A4" {{if eq .PaperCode "A4"}}selected{{end}}>A4 (210 × 297 mm)</option>
+      <option value="F4" {{if eq .PaperCode "F4"}}selected{{end}}>F4 / Folio (215 × 330 mm)</option>
+    </select>
+    <a href="{{if .BackURL}}{{.BackURL}}{{else}}/templates/generate{{end}}">Kembali</a>
+    <span id="paperBadge" style="margin-left:auto;font-size:13px;color:#475569;">{{.LetterNumber}} • {{.PaperCode}}</span>
+  </div>
+
+  <div class="sheet" id="letterSheet">
+    {{if .ShowHeader}}
+    <div class="kop">
+      {{if .Settings.LogoFilename}}
+        <img class="kop-logo" src="/branding/{{.Settings.LogoFilename}}" alt="Logo">
+      {{end}}
+      <div class="kop-text">
+        <div class="l1">Pemerintah {{withPrefix "Kabupaten" .Settings.Regency}}</div>
+        <div class="l1">{{withPrefix "Kecamatan" .Settings.District}}</div>
+        <div class="l2">{{.Settings.VillageName}}</div>
+        <div class="l3">{{.Settings.Address}}{{if notDash .Settings.PostalCode}} Kode Pos {{.Settings.PostalCode}}{{end}}{{if notDash .Settings.Phone}} Telp. {{.Settings.Phone}}{{end}}</div>
+      </div>
+    </div>
+    {{end}}
+    <div class="letter-body">{{.BodyHTML}}</div>
+  </div>
+
+  <script>
+    (function () {
+      var sel = document.getElementById('paperSelect');
+      var rule = document.getElementById('pageSizeRule');
+      var sheet = document.getElementById('letterSheet');
+      var badge = document.getElementById('paperBadge');
+      var baseLabel = '{{.LetterNumber}}';
+      var specs = {
+        A4: { css: '210mm 297mm', w: '210mm', h: '297mm', m: '16mm 18mm' },
+        F4: { css: '215mm 330mm', w: '215mm', h: '330mm', m: '15mm 18mm' }
+      };
+      if (sel && rule && sheet) {
+        sel.addEventListener('change', function () {
+          var s = specs[sel.value] || specs.A4;
+          rule.textContent = '@page { size: ' + s.css + '; margin: ' + s.m + '; }';
+          sheet.style.width = s.w;
+          sheet.style.minHeight = s.h;
+          sheet.style.padding = s.m;
+          if (badge) badge.textContent = baseLabel + ' • ' + sel.value;
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

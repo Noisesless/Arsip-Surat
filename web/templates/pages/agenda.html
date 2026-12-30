@@ -1,0 +1,77 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Buku Agenda &amp; Laporan</h1>
+    <p class="page-sub">Filter rekapitulasi surat masuk dan surat keluar berdasarkan tanggal, cetak, atau export Excel.</p>
+  </div>
+  <div class="actions">
+    <a href="/agenda/cetak?jenis={{.Kind}}&dari={{.From}}&sampai={{.To}}" target="_blank" class="btn"><i class="ph ph-printer"></i><span>Cetak</span></a>
+    <a href="/agenda/export?jenis={{.Kind}}&dari={{.From}}&sampai={{.To}}" class="btn btn-primary"><i class="ph ph-file-xls"></i><span>Export Excel</span></a>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <form action="/agenda" method="get" class="filter-bar">
+      <select name="jenis" class="select">
+        <option value="all" {{if eq .Kind "all"}}selected{{end}}>Surat Masuk &amp; Keluar</option>
+        <option value="masuk" {{if eq .Kind "masuk"}}selected{{end}}>Surat Masuk Saja</option>
+        <option value="keluar" {{if eq .Kind "keluar"}}selected{{end}}>Surat Keluar Saja</option>
+      </select>
+      <input type="date" name="dari" class="input" value="{{.From}}">
+      <input type="date" name="sampai" class="input" value="{{.To}}">
+      <button type="submit" class="btn btn-sm"><i class="ph ph-funnel"></i><span>Terapkan</span></button>
+    </form>
+  </div>
+</div>
+
+{{if or (eq .Kind "all") (eq .Kind "masuk")}}
+<div class="panel">
+  <div class="panel-header"><h2>Agenda Surat Masuk ({{len .Incoming}})</h2></div>
+  <div class="table-wrap">
+    {{if .Incoming}}
+    <table class="data-table">
+      <thead><tr><th>Agenda</th><th>No. Surat</th><th>Tgl Terima</th><th>Pengirim</th><th>Perihal</th><th>Status</th></tr></thead>
+      <tbody>
+        {{range .Incoming}}
+        <tr>
+          <td><strong>{{.AgendaNumber}}</strong></td>
+          <td class="small">{{.LetterNumber}}</td>
+          <td class="small">{{fmtDate .ReceivedDate}}</td>
+          <td>{{.Sender}}</td>
+          <td>{{.Subject}}</td>
+          <td><span class="badge">{{.Status}}</span></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}<div class="empty"><p>Tidak ada data surat masuk pada rentang ini.</p></div>{{end}}
+  </div>
+</div>
+{{end}}
+
+{{if or (eq .Kind "all") (eq .Kind "keluar")}}
+<div class="panel">
+  <div class="panel-header"><h2>Agenda Surat Keluar ({{len .Outgoing}})</h2></div>
+  <div class="table-wrap">
+    {{if .Outgoing}}
+    <table class="data-table">
+      <thead><tr><th>No. Surat</th><th>Tanggal</th><th>Tujuan</th><th>Perihal</th><th>Klasifikasi</th><th>Status</th></tr></thead>
+      <tbody>
+        {{range .Outgoing}}
+        <tr>
+          <td><strong>{{.LetterNumber}}</strong></td>
+          <td class="small">{{fmtDate .LetterDate}}</td>
+          <td>{{.Recipient}}</td>
+          <td>{{.Subject}}</td>
+          <td><code>{{.Classification}}</code></td>
+          <td><span class="badge">{{.Status}}</span></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}<div class="empty"><p>Tidak ada data surat keluar pada rentang ini.</p></div>{{end}}
+  </div>
+</div>
+{{end}}
+{{end}}

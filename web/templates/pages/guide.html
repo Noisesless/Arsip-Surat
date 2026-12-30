@@ -1,0 +1,93 @@
+{{define "content"}}
+<div class="page-head">
+  <div>
+    <h1>Petunjuk Penggunaan</h1>
+    <p class="page-sub">Panduan singkat pengoperasian aplikasi untuk perangkat desa.</p>
+  </div>
+  <a href="/templates/generate" class="btn btn-primary">
+    <i class="ph ph-printer"></i><span>Buat &amp; Cetak Surat</span>
+  </a>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-header"><h2>1. Pengaturan Awal Desa</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+      <p>Buka menu <strong>Pengaturan Desa</strong> sebelum mulai mencetak surat:</p>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li>Isi nama desa, kecamatan, kabupaten, alamat kantor, kode pos, serta nama Kepala Desa dan Sekretaris Desa.</li>
+        <li>Unggah <strong>Logo Instansi</strong> (PNG/JPG/WEBP) agar tampil di kop surat dan halaman masuk.</li>
+        <li>Pilih <strong>Penomoran Surat</strong> (terpisah per layanan, per jenis surat, gabungan semua surat, atau per kode klasifikasi).</li>
+        <li>Pilih <strong>Ukuran Kertas Default</strong>: <strong>A4</strong> atau <strong>F4 / Folio</strong>.</li>
+        <li>Tambahkan daftar pejabat di bagian <strong>Perangkat Desa / Pamong</strong> untuk mempermudah pilihan penandatangan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>2. Database Warga &amp; Excel</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+      <p>Kelola data kependudukan melalui menu <strong>Database Warga</strong>:</p>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li>Klik <strong>Tambah Warga</strong> untuk input satuan, atau klik ikon pensil untuk mengubah data.</li>
+        <li>Klik <strong>Import Excel</strong> untuk memasukkan banyak data sekaligus dari file <code>.xlsx</code> (data lama dengan NIK sama akan diperbarui tanpa menghapus isian tambahan).</li>
+        <li>Gunakan <strong>Template Excel</strong> sebagai contoh susunan 35 kolom KK lengkap.</li>
+        <li>Buka menu <strong>Kolom Warga</strong> jika desa membutuhkan kolom tambahan baru.</li>
+        <li>Klik <strong>Export Excel</strong> kapan pun untuk mengunduh salinan seluruh data warga.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>3. Membuat &amp; Mencetak Surat</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+      <p>Buka menu <strong>Buat &amp; Cetak Surat</strong>:</p>
+      <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li>Pilih jenis surat yang akan dibuat dari daftar.</li>
+        <li>Ketik nama atau NIK pada kolom <strong>Cari Data Warga</strong> lalu klik warga yang sesuai.</li>
+        <li>Lengkapi kolom isian khusus surat (bila ada).</li>
+        <li>Pilih <strong>Format Tanda Tangan</strong> (Kepala Desa langsung, <code>a.n.</code>, atau <code>u.b.</code>) dan pilih pejabat.</li>
+        <li>Klik <strong>Lihat Sebelum Cetak</strong> untuk memeriksa kerapian surat (bisa ganti kertas <strong>A4 / F4</strong> langsung).</li>
+        <li>Jika sudah sesuai, klik <strong>Cetak / Simpan PDF</strong> agar surat sekaligus tercatat di <strong>Surat Keluar</strong>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>4. Surat Masuk, Disposisi &amp; Agenda</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li><strong>Surat Masuk:</strong> Catat surat yang diterima kantor, unggah scan lampiran (PDF/JPG/PNG), dan ubah status sewaktu-waktu lewat ikon pensil.</li>
+        <li><strong>Disposisi:</strong> Kepala Desa / Lurah / Admin meneruskan arahan tindak lanjut kepada perangkat desa dan mencetak <strong>Lembar Disposisi</strong>.</li>
+        <li><strong>Surat Keluar:</strong> Mencatat surat keluar manual maupun hasil cetak otomatis dari template.</li>
+        <li><strong>Buku Agenda:</strong> Saring berdasarkan rentang tanggal, lalu klik <strong>Cetak</strong> atau <strong>Export Excel</strong> untuk laporan bulanan/tahunan.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>5. Mengelola Template Surat</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+      <p>Pada menu <strong>Template Surat</strong> Anda dapat menambah, mengubah, menonaktifkan, atau menghapus format surat:</p>
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li>Klik ikon <strong>mata</strong> untuk melihat bentuk utuh template tanpa isian warga.</li>
+        <li>Klik ikon <strong>pensil</strong> untuk mengedit isi format surat.</li>
+        <li>Gunakan penanda seperti <code>[nama]</code>, <code>[nik]</code>, <code>[ttl]</code>, <code>[alamat_lengkap]</code>, dan <code>[keperluan]</code> agar terisi otomatis.</li>
+        <li>Anda juga dapat mengunggah format <strong>Microsoft Word</strong> melalui tombol <strong>Upload Word</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>6. Backup, Restore &amp; Akun</h2></div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:8px;font-size:0.93rem;">
+      <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        <li>Aplikasi otomatis menyimpan salinan backup harian di folder <code>data/backups/</code> (14 hari terakhir).</li>
+        <li>Gunakan menu <strong>Backup Database</strong> secara berkala untuk menyimpan salinan ke flashdisk atau media luar.</li>
+        <li>Untuk memulihkan data lama, unggah file <code>.db</code> pada bagian <strong>Restore Database</strong> di menu <strong>Pengaturan Desa</strong>, lalu tutup dan buka kembali aplikasi.</li>
+        <li>Segera ganti kata sandi awal melalui menu <strong>Profil</strong> (klik nama pengguna di kiri bawah).</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{{end}}
